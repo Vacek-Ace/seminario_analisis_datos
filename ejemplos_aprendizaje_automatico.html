@@ -190,6 +190,15 @@ window.Quarto = {
 <h2 data-number="1.2" class="anchored" data-anchor-id="definición-formal"><span class="header-section-number">1.2</span> Definición Formal</h2>
 <p>El aprendizaje automático es un campo de la inteligencia artificial que estudia algoritmos que mejoran automáticamente su rendimiento mediante la experiencia (datos).</p>
 <p><strong>Definición de Tom Mitchell (1997)</strong>: Un programa aprende de la experiencia E respecto a una tarea T medida por el desempeño P, si su desempeño en T, medido por P, mejora con la experiencia E.</p>
+<p>Vamos a verla con un ejemplo médico práctico:</p>
+<p>Imagina un programa diseñado para detectar si una radiografía de tórax muestra signos de neumonía.</p>
+<ul>
+<li><p><strong>Tarea (T)</strong>: Clasificar radiografías de tórax como “neumonía presente” o “neumonía ausente”.</p></li>
+<li><p><strong>Experiencia (E)</strong>: Un conjunto de miles de radiografías previamente evaluadas y etiquetadas por radiólogos expertos, indicando la presencia o ausencia de neumonía en cada imagen.</p></li>
+<li><p><strong>Desempeño (P)</strong>: El porcentaje de radiografías que el programa clasifica correctamente, comparado con el diagnóstico del especialista.</p></li>
+</ul>
+<p>Según la definición de Mitchell, el programa “aprende” si al procesar más y más radiografías etiquetadas por expertos (la experiencia E), su capacidad para clasificar correctamente nuevas radiografías nunca vistas (el desempeño P en la tarea T) aumenta progresivamente.</p>
+<p><strong>Ejemplo real</strong>: El algoritmo CheXNet (Stanford, 2017) fue entrenado con más de 100,000 radiografías de tórax y alcanzó un rendimiento comparable al de radiólogos certificados en la detección de 14 enfermedades torácicas diferentes, mejorando continuamente conforme se incrementaba el tamaño del conjunto de entrenamiento.</p>
 </section>
 <section id="tipos-de-aprendizaje" class="level2" data-number="1.3">
 <h2 data-number="1.3" class="anchored" data-anchor-id="tipos-de-aprendizaje"><span class="header-section-number">1.3</span> Tipos de Aprendizaje</h2>
@@ -427,6 +436,17 @@ window.Quarto = {
 </section>
 <section id="regresión-lineal" class="level1" data-number="2">
 <h1 data-number="2"><span class="header-section-number">2</span> Regresión Lineal</h1>
+<p>La regresión lineal es uno de los métodos estadísticos más utilizados en ciencias de la salud y constituye la base fundamental para entender técnicas más avanzadas de aprendizaje automático. Aunque pueda parecer simple, su aplicabilidad en medicina es extraordinaria: desde predecir la progresión de enfermedades crónicas hasta estimar dosis óptimas de medicamentos.</p>
+<p>En la práctica clínica diaria, los profesionales de la salud constantemente buscan entender relaciones entre variables. ¿Cómo afecta la edad a la presión arterial? ¿Qué factores predicen mejor el nivel de glucosa en ayunas? ¿Cuál es la relación entre el índice de masa corporal y el colesterol? La regresión lineal nos permite cuantificar estas relaciones y hacer predicciones basadas en evidencia.</p>
+<p><strong>Casos de uso comunes en salud</strong>:</p>
+<ul>
+<li><strong>Cardiología</strong>: Predicción de presión arterial basada en edad, peso y factores de riesgo</li>
+<li><strong>Endocrinología</strong>: Estimación de niveles de HbA1c según glucosa y otros biomarcadores</li>
+<li><strong>Farmacología</strong>: Modelado de relaciones dosis-respuesta</li>
+<li><strong>Epidemiología</strong>: Cuantificación de efectos de exposiciones ambientales en biomarcadores</li>
+<li><strong>Pediatría</strong>: Curvas de crecimiento y desarrollo infantil</li>
+</ul>
+<p>La regresión lineal también forma la base conceptual para entender otros métodos como la regresión logística (que veremos a continuación), los modelos de efectos mixtos, y el análisis de supervivencia. Dominar sus principios es esencial para cualquier profesional que trabaje con datos de salud.</p>
 <section id="fundamentos-teóricos" class="level2" data-number="2.1">
 <h2 data-number="2.1" class="anchored" data-anchor-id="fundamentos-teóricos"><span class="header-section-number">2.1</span> Fundamentos Teóricos</h2>
 <section id="modelo-matemático" class="level3" data-number="2.1.1">
@@ -721,11 +741,33 @@ F-statistic: 91.2 on 5 and 194 DF,  p-value: &lt;0.0000000000000002</code></pre>
 <section id="interpretación-clínica" class="level3" data-number="2.2.1">
 <h3 data-number="2.2.1" class="anchored" data-anchor-id="interpretación-clínica"><span class="header-section-number">2.2.1</span> Interpretación Clínica</h3>
 <p>Los coeficientes de regresión tienen <strong>interpretación causal</strong> solo bajo supuestos fuertes (ausencia de confusores). Generalmente indican <strong>asociación ajustada</strong>.</p>
+<hr>
 </section>
 </section>
 </section>
 <section id="regresión-logística" class="level1" data-number="3">
 <h1 data-number="3"><span class="header-section-number">3</span> Regresión Logística</h1>
+<p>Mientras que la regresión lineal nos permitió predecir variables continuas como la presión arterial, ahora nos enfrentamos a una pregunta aún más común en medicina: ¿cómo predecir resultados binarios? ¿Desarrollará el paciente diabetes? ¿Sobrevivirá a una cirugía? ¿Responderá al tratamiento? Estas preguntas de “sí o no” son fundamentales en la práctica clínica y la regresión logística es la herramienta estadística más utilizada para responderlas.</p>
+<p>La regresión logística es el método de elección para desarrollar <strong>modelos de predicción de riesgo</strong>, que son ubicuos en medicina moderna. Desde las calculadoras de riesgo cardiovascular que usan los cardiólogos, hasta los sistemas de triaje en urgencias, pasando por los modelos de estratificación oncológica, la regresión logística está en el corazón de la toma de decisiones clínicas basada en evidencia.</p>
+<p><strong>¿Por qué es tan importante en salud?</strong></p>
+<p>La medicina moderna se basa cada vez más en la <strong>medicina de precisión</strong> y la <strong>estratificación de riesgo</strong>. No todos los pacientes se benefician igual de cada intervención. Identificar quién está en mayor riesgo permite:</p>
+<ul>
+<li><strong>Optimizar recursos limitados</strong>: Enfocar intervenciones costosas en quienes más se benefician</li>
+<li><strong>Prevención dirigida</strong>: Identificar pacientes para screening o profilaxis</li>
+<li><strong>Medicina personalizada</strong>: Adaptar tratamientos según perfil de riesgo individual</li>
+<li><strong>Consentimiento informado</strong>: Comunicar riesgos cuantitativos a pacientes</li>
+</ul>
+<p><strong>Aplicaciones clínicas reales</strong>:</p>
+<ul>
+<li><strong>Cardiología</strong>: Framingham Risk Score, GRACE Score para síndrome coronario agudo</li>
+<li><strong>Oncología</strong>: Predicción de metástasis, respuesta a quimioterapia</li>
+<li><strong>Cuidados intensivos</strong>: APACHE II, SOFA scores para mortalidad en UCI</li>
+<li><strong>Obstetricia</strong>: Predicción de parto prematuro, preeclampsia</li>
+<li><strong>Infectología</strong>: Predicción de sepsis, resistencia antibiótica</li>
+<li><strong>Endocrinología</strong>: Predicción de diabetes tipo 2 (Finnish Diabetes Risk Score)</li>
+</ul>
+<p>Lo que hace especialmente valiosa a la regresión logística es que no solo clasifica (sano/enfermo), sino que proporciona <strong>probabilidades calibradas</strong>. Un médico puede decir “su riesgo de evento cardiovascular a 10 años es del 15%” en lugar de solo “está en riesgo”, lo cual es mucho más útil para la toma de decisiones compartida con el paciente.</p>
+<p>Además, a diferencia de métodos más complejos de “caja negra”, la regresión logística es <strong>interpretable</strong>: podemos entender exactamente cómo cada factor contribuye al riesgo, lo cual es crucial para la aceptación clínica y regulatoria.</p>
 <section id="fundamentos-teóricos-1" class="level2" data-number="3.1">
 <h2 data-number="3.1" class="anchored" data-anchor-id="fundamentos-teóricos-1"><span class="header-section-number">3.1</span> Fundamentos Teóricos</h2>
 <section id="modelo-matemático-1" class="level3" data-number="3.1.1">
@@ -754,17 +796,82 @@ F-statistic: 91.2 on 5 and 194 DF,  p-value: &lt;0.0000000000000002</code></pre>
 </section>
 <section id="evaluación-del-modelo-1" class="level3" data-number="3.1.4">
 <h3 data-number="3.1.4" class="anchored" data-anchor-id="evaluación-del-modelo-1"><span class="header-section-number">3.1.4</span> Evaluación del Modelo</h3>
+<section id="matriz-de-confusión-la-base-de-la-evaluación-clínica" class="level4" data-number="3.1.4.1">
+<h4 data-number="3.1.4.1" class="anchored" data-anchor-id="matriz-de-confusión-la-base-de-la-evaluación-clínica"><span class="header-section-number">3.1.4.1</span> Matriz de Confusión: La Base de la Evaluación Clínica</h4>
+<p>La <strong>matriz de confusión</strong> es la herramienta fundamental para evaluar modelos de clasificación en medicina. Muestra cómo se distribuyen las predicciones del modelo comparadas con la realidad:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 28%">
+<col style="width: 35%">
+<col style="width: 35%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th><strong>Condición Real: Positivo</strong></th>
+<th><strong>Condición Real: Negativo</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Predicción: Positivo</strong></td>
+<td>Verdaderos Positivos (VP)</td>
+<td>Falsos Positivos (FP)</td>
+</tr>
+<tr class="even">
+<td><strong>Predicción: Negativo</strong></td>
+<td>Falsos Negativos (FN)</td>
+<td>Verdaderos Negativos (VN)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Interpretación clínica</strong>:</p>
 <ul>
-<li><strong>Curva ROC</strong>: Sensibilidad vs (1-Especificidad)</li>
+<li><strong>VP (True Positives)</strong>: Enfermos correctamente identificados</li>
+<li><strong>VN (True Negatives)</strong>: Sanos correctamente identificados</li>
+<li><strong>FP (False Positives)</strong>: Sanos incorrectamente clasificados como enfermos (error tipo I)</li>
+<li><strong>FN (False Negatives)</strong>: Enfermos incorrectamente clasificados como sanos (error tipo II)</li>
+</ul>
+<p><strong>Métricas derivadas</strong>:</p>
+<p><span class="math display">\[\text{Sensibilidad (Recall)} = \frac{VP}{VP + FN}\]</span></p>
+<p>Proporción de enfermos correctamente identificados. En medicina: <strong>capacidad de detectar la enfermedad cuando está presente</strong>.</p>
+<p><span class="math display">\[\text{Especificidad} = \frac{VN}{VN + FP}\]</span></p>
+<p>Proporción de sanos correctamente identificados. En medicina: <strong>capacidad de descartar la enfermedad cuando está ausente</strong>.</p>
+<p><span class="math display">\[\text{VPP (Valor Predictivo Positivo, Precisión)} = \frac{VP}{VP + FP}\]</span></p>
+<p>Probabilidad de estar enfermo dado un resultado positivo. <strong>¿Qué tan confiable es un resultado positivo?</strong></p>
+<p><span class="math display">\[\text{VPN (Valor Predictivo Negativo)} = \frac{VN}{VN + FN}\]</span></p>
+<p>Probabilidad de estar sano dado un resultado negativo. <strong>¿Qué tan confiable es un resultado negativo?</strong></p>
+<p><span class="math display">\[\text{Accuracy (Exactitud)} = \frac{VP + VN}{VP + FP + FN + VN}\]</span></p>
+<p>Proporción total de clasificaciones correctas. <strong>Cuidado</strong>: Puede ser engañoso con clases desbalanceadas.</p>
+<p><strong>Trade-offs clínicos importantes</strong>:</p>
+<ul>
+<li><p><strong>Screening/detección temprana</strong> (cáncer, VIH): Priorizar <strong>alta sensibilidad</strong> (minimizar FN). Es preferible un falso positivo que se descarte con pruebas adicionales, a que un paciente enfermo pase desapercibido.</p></li>
+<li><p><strong>Pruebas confirmatorias</strong> (biopsia, cirugía): Priorizar <strong>alta especificidad</strong> (minimizar FP). Evitar procedimientos invasivos innecesarios en pacientes sanos.</p></li>
+<li><p><strong>Enfermedades raras</strong> (prevalencia baja): Incluso con alta sensibilidad y especificidad, el VPP puede ser bajo (paradoja de las pruebas diagnósticas). Los VPP y VPN dependen de la prevalencia.</p></li>
+</ul>
+</section>
+<section id="curva-roc-y-auc" class="level4" data-number="3.1.4.2">
+<h4 data-number="3.1.4.2" class="anchored" data-anchor-id="curva-roc-y-auc"><span class="header-section-number">3.1.4.2</span> Curva ROC y AUC</h4>
+<ul>
+<li><strong>Curva ROC</strong>: Gráfico de Sensibilidad vs (1-Especificidad) para diferentes umbrales de clasificación</li>
 <li><strong>AUC</strong>: Área bajo la curva ROC <span class="math inline">\((0.5 \leq AUC \leq 1)\)</span>
 <ul>
-<li><span class="math inline">\(AUC = 0.5\)</span>: Clasificador aleatorio</li>
+<li><span class="math inline">\(AUC = 0.5\)</span>: Clasificador aleatorio (no mejor que tirar una moneda)</li>
 <li><span class="math inline">\(AUC = 1.0\)</span>: Clasificador perfecto</li>
 <li><span class="math inline">\(AUC &gt; 0.7\)</span>: Aceptable en contextos clínicos</li>
+<li><span class="math inline">\(AUC &gt; 0.8\)</span>: Bueno</li>
+<li><span class="math inline">\(AUC &gt; 0.9\)</span>: Excelente</li>
 </ul></li>
-<li><strong>Matriz de confusión</strong>: Sensibilidad, Especificidad, VPP, VPN</li>
-<li><strong>Prueba de Hosmer-Lemeshow</strong>: Bondad de ajuste</li>
 </ul>
+<p>La curva ROC permite visualizar el trade-off entre sensibilidad y especificidad, y elegir el punto de corte óptimo según las prioridades clínicas.</p>
+</section>
+<section id="otras-métricas" class="level4" data-number="3.1.4.3">
+<h4 data-number="3.1.4.3" class="anchored" data-anchor-id="otras-métricas"><span class="header-section-number">3.1.4.3</span> Otras Métricas</h4>
+<ul>
+<li><strong>Prueba de Hosmer-Lemeshow</strong>: Bondad de ajuste (calibración del modelo)</li>
+<li><strong>Brier Score</strong>: Error cuadrático medio de las probabilidades predichas</li>
+</ul>
+</section>
 </section>
 </section>
 <section id="aplicación-predicción-de-diabetes" class="level2" data-number="3.2">
@@ -1089,11 +1196,35 @@ Prueba de Hosmer-Lemeshow:</code></pre>
 <li><strong>Alta especificidad</strong>: Importante para evitar falsos positivos (pruebas costosas/invasivas)</li>
 </ul>
 <p>El umbral óptimo depende del <strong>contexto clínico</strong> y las consecuencias relativas de falsos positivos vs falsos negativos.</p>
+<hr>
 </section>
 </section>
 </section>
 <section id="árboles-de-decisión" class="level1" data-number="4">
 <h1 data-number="4"><span class="header-section-number">4</span> Árboles de Decisión</h1>
+<p>Imaginemos a un médico experimentado evaluando a un paciente con dolor torácico en urgencias. Su proceso mental podría ser algo así: “¿El dolor es opresivo? Si sí, ¿se irradia al brazo? Si sí, ¿el ECG muestra cambios? Si sí, entonces sospecha de infarto…” Este proceso de decisión secuencial, basado en reglas if-then, es exactamente lo que modelan los árboles de decisión.</p>
+<p>Mientras que la regresión logística nos dio probabilidades y coeficientes, los árboles de decisión nos ofrecen algo igualmente valioso en medicina: <strong>reglas de decisión explícitas y fáciles de seguir</strong>. Esto los hace especialmente útiles para crear protocolos clínicos, algoritmos de triaje y sistemas de apoyo a la decisión que pueden ser implementados incluso sin computadoras.</p>
+<p><strong>¿Por qué son importantes en la práctica clínica?</strong></p>
+<p>Los árboles de decisión capturan la forma natural en que los clínicos piensan. Un residente en formación aprende mediante algoritmos: “Si la temperatura es mayor a 38°C Y hay leucocitosis, entonces sospecha infección”. Los árboles de decisión formalizan este tipo de razonamiento clínico, pero basándose en datos reales en lugar de solo experiencia anecdótica.</p>
+<p><strong>Ventajas únicas en medicina</strong>:</p>
+<ul>
+<li><strong>Interpretabilidad total</strong>: Cualquier decisión puede trazarse paso a paso</li>
+<li><strong>No requieren normalización</strong>: Trabajan directamente con las unidades clínicas originales</li>
+<li><strong>Manejan variables mixtas</strong>: Combinan fácilmente datos categóricos (sexo, tipo de dolor) y numéricos (edad, presión arterial)</li>
+<li><strong>Capturan interacciones automáticamente</strong>: Pueden descubrir que un biomarcador es importante solo en cierto grupo de edad</li>
+<li><strong>Identifican umbrales clínicos</strong>: Encuentran puntos de corte óptimos (ej: “glucosa &gt; 126 mg/dL”)</li>
+</ul>
+<p><strong>Aplicaciones clínicas reales</strong>:</p>
+<ul>
+<li><strong>Urgencias</strong>: Sistemas de triaje automático (Emergency Severity Index)</li>
+<li><strong>Oncología</strong>: Clasificación de tumores según características histológicas</li>
+<li><strong>Cardiología</strong>: Algoritmos de decisión para cateterismo cardíaco</li>
+<li><strong>Radiología</strong>: Protocolos de interpretación de imágenes</li>
+<li><strong>Pediatría</strong>: Guías de manejo de fiebre en lactantes (Rochester Criteria)</li>
+<li><strong>Medicina de familia</strong>: Decisión de referir o manejar ambulatoriamente</li>
+</ul>
+<p>Un ejemplo icónico es el <strong>Ottawa Ankle Rules</strong>: un árbol de decisión simple que determina si un paciente con trauma de tobillo necesita radiografía. Este algoritmo, basado en solo 5 preguntas, ha reducido radiografías innecesarias en 30-40% sin perder ninguna fractura significativa, ahorrando millones en costos de salud.</p>
+<p>Sin embargo, como veremos, los árboles individuales tienen una limitación importante: tienden a “sobre-memorizar” los datos de entrenamiento (sobreajuste), lo cual nos llevará más adelante a métodos ensemble como Random Forest que superan esta limitación manteniendo las ventajas.</p>
 <section id="fundamentos-teóricos-2" class="level2" data-number="4.1">
 <h2 data-number="4.1" class="anchored" data-anchor-id="fundamentos-teóricos-2"><span class="header-section-number">4.1</span> Fundamentos Teóricos</h2>
 <section id="estructura" class="level3" data-number="4.1.1">
@@ -1449,11 +1580,39 @@ Prediction No Sí
 <li>Identificar subgrupos de pacientes</li>
 <li>Educación médica (fáciles de explicar)</li>
 </ul>
+<hr>
 </section>
 </section>
 </section>
 <section id="random-forest" class="level1" data-number="5">
 <h1 data-number="5"><span class="header-section-number">5</span> Random Forest</h1>
+<p>Acabamos de ver que los árboles de decisión individuales son interpretables pero propensos al sobreajuste. ¿Qué pasaría si en lugar de confiar en la opinión de un solo médico, consultáramos a cientos de especialistas y tomáramos una decisión por consenso? Esta es precisamente la idea detrás de Random Forest: combinar muchos árboles de decisión imperfectos para crear un predictor robusto y preciso.</p>
+<p>Esta filosofía refleja un principio fundamental de la medicina basada en evidencia: <strong>las decisiones importantes se toman mejor consultando múltiples fuentes de información</strong>. Así como una junta médica combina las opiniones de varios especialistas, Random Forest combina las predicciones de muchos árboles para llegar a un diagnóstico más confiable.</p>
+<p><strong>De árboles individuales a bosques: una analogía clínica</strong></p>
+<p>Imagina que tienes un caso complejo de cáncer. ¿Confiarías en la opinión de un solo oncólogo o preferirías una junta de tumores donde 20 especialistas revisan el caso? Probablemente la segunda opción. Random Forest aplica este mismo principio: en lugar de un árbol que podría estar sesgado por peculiaridades de los datos de entrenamiento, consulta a cientos de árboles, cada uno entrenado con una perspectiva ligeramente diferente de los datos.</p>
+<p><strong>¿Por qué Random Forest revolucionó la medicina predictiva?</strong></p>
+<p>Desde su introducción en 2001 por Leo Breiman, Random Forest se ha convertido en uno de los algoritmos más utilizados en investigación médica. Su éxito se debe a una combinación única de características:</p>
+<ul>
+<li><strong>Precisión superior</strong>: Consistentemente supera a métodos más simples en predicción</li>
+<li><strong>Manejo de complejidad</strong>: Captura relaciones no lineales e interacciones complejas entre variables</li>
+<li><strong>Robusto</strong>: Menos sensible a outliers y datos ruidosos que otros métodos</li>
+<li><strong>Estimación honesta de error</strong>: El error Out-of-Bag proporciona validación sin necesidad de conjunto de prueba separado</li>
+<li><strong>Importancia de variables</strong>: Identifica qué biomarcadores o factores son más relevantes para la predicción</li>
+<li><strong>Versátil</strong>: Funciona bien en una amplia variedad de problemas médicos</li>
+</ul>
+<p><strong>Aplicaciones clínicas donde Random Forest destaca</strong>:</p>
+<ul>
+<li><strong>Oncología de precisión</strong>: Predicción de respuesta a inmunoterapia basada en perfiles genómicos</li>
+<li><strong>Medicina de urgencias</strong>: Predicción de mortalidad a 30 días en sepsis</li>
+<li><strong>Cardiología</strong>: Estratificación de riesgo de insuficiencia cardíaca con múltiples biomarcadores</li>
+<li><strong>Diagnóstico por imágenes</strong>: Clasificación de lesiones en dermatología, radiología</li>
+<li><strong>Farmacogenómica</strong>: Predicción de reacciones adversas a medicamentos</li>
+<li><strong>Salud pública</strong>: Modelos de predicción de brotes epidémicos</li>
+</ul>
+<p><strong>Un caso de éxito real</strong>: En 2018, investigadores usaron Random Forest para predecir mortalidad en pacientes con insuficiencia cardíaca usando datos del registro MIMIC-III. El modelo superó significativamente a los scores tradicionales (APACHE, SOFA), identificando combinaciones de variables que los clínicos no habían considerado previamente. Esto llevó a nueva investigación sobre biomarcadores emergentes.</p>
+<p><strong>El trade-off interpretabilidad-precisión</strong></p>
+<p>Random Forest representa un punto intermedio en el espectro interpretabilidad vs precisión. No es tan interpretable como un árbol único o regresión logística, pero es mucho más preciso. Sin embargo, no es una total “caja negra”: podemos extraer información valiosa sobre qué variables importan más, cómo interactúan, y qué pacientes son similares (mediante la matriz de proximidad).</p>
+<p>En medicina, este trade-off es crucial. Para decisiones de vida o muerte, podríamos preferir modelos más interpretables. Para screening inicial o predicción de riesgo donde un humano revisa los resultados, la mayor precisión de Random Forest puede salvar vidas identificando casos que métodos más simples perderían.</p>
 <section id="fundamentos-teóricos-3" class="level2" data-number="5.1">
 <h2 data-number="5.1" class="anchored" data-anchor-id="fundamentos-teóricos-3"><span class="header-section-number">5.1</span> Fundamentos Teóricos</h2>
 <section id="concepto-de-ensemble-learning" class="level3" data-number="5.1.1">
@@ -1840,11 +1999,52 @@ mtry = 4    OOB error = 37.87%
 <li><strong>Validación externa</strong>: Crucial para generalización</li>
 <li><strong>Estabilidad</strong>: Reportar intervalos de confianza</li>
 </ul>
+<hr>
 </section>
 </section>
 </section>
 <section id="support-vector-machines-svm" class="level1" data-number="6">
 <h1 data-number="6"><span class="header-section-number">6</span> Support Vector Machines (SVM)</h1>
+<p>Nos adentramos ahora en uno de los algoritmos más elegantes matemáticamente y poderosos en situaciones específicas: las Máquinas de Vectores de Soporte (SVM). Mientras que Random Forest destaca por su robustez general, SVM brilla especialmente en un escenario cada vez más común en medicina moderna: <strong>datos de alta dimensionalidad con pocas muestras</strong>.</p>
+<p><strong>El problema de la alta dimensionalidad en medicina</strong></p>
+<p>La revolución genómica y proteómica ha traído un desafío particular: tenemos pacientes caracterizados por miles o incluso millones de variables (genes, proteínas, metabolitos, voxeles en imágenes), pero relativamente pocas muestras. Por ejemplo:</p>
+<ul>
+<li><strong>Genómica</strong>: 20,000+ genes medidos en 100 pacientes con cáncer raro</li>
+<li><strong>Proteómica</strong>: 1,000+ proteínas en suero de 50 pacientes con enfermedad autoinmune</li>
+<li><strong>Metabolómica</strong>: 500+ metabolitos en 80 pacientes con errores innatos del metabolismo</li>
+<li><strong>Radiología</strong>: Millones de píxeles en imágenes de 200 pacientes con tumores cerebrales</li>
+</ul>
+<p>En estos escenarios, muchos algoritmos fallan: Random Forest puede sobreajustar, regresión logística no puede estimarse (más variables que observaciones). <strong>SVM fue diseñado precisamente para este tipo de problemas</strong>.</p>
+<p><strong>¿Por qué SVM es especial en genómica y medicina de precisión?</strong></p>
+<p>SVM tiene una propiedad matemática única: su complejidad depende principalmente del número de “vectores de soporte” (puntos más informativos) en lugar del número total de variables. Esto significa que puede manejar 10,000 genes medidos en 100 pacientes sin colapsar, siempre que exista un patrón de separación.</p>
+<p><strong>Aplicaciones destacadas en medicina de alta dimensionalidad</strong>:</p>
+<ul>
+<li><strong>Oncogenómica</strong>: Clasificación de subtipos moleculares de cáncer de mama usando perfiles de expresión génica (Perou et al., Nature 2000 - estudio seminal)</li>
+<li><strong>Diagnóstico por imagen</strong>: Clasificación de Alzheimer vs demencia frontotemporal usando neuroimagen estructural</li>
+<li><strong>Proteómica clínica</strong>: Identificación de biomarcadores en suero para cáncer de ovario</li>
+<li><strong>Farmacogenómica</strong>: Predicción de respuesta a quimioterapia basada en mutaciones genéticas</li>
+<li><strong>Diagnóstico histopatológico</strong>: Clasificación de tejidos cancerosos vs normales usando datos de microarreglos</li>
+<li><strong>Metabolómica</strong>: Diagnóstico de errores congénitos del metabolismo mediante espectroscopía de masas</li>
+</ul>
+<p><strong>Un caso revolucionario</strong>: En 2002, Ramaswamy et al.&nbsp;publicaron en Nature Medicine un clasificador SVM que predecía el sitio de origen de metástasis de cáncer usando expresión génica. Esto fue revolucionario porque frecuentemente se encuentran metástasis sin conocer el tumor primario, y SVM pudo identificar el origen con &gt;85% de precisión basándose solo en perfil genómico, guiando tratamientos específicos.</p>
+<p><strong>¿Cuándo usar SVM vs otros métodos?</strong></p>
+<p><strong>Preferir SVM cuando</strong>:</p>
+<ul>
+<li>p &gt;&gt; n (muchas más variables que observaciones)</li>
+<li>Se sospecha que existe un hiperplano de separación clara</li>
+<li>Los datos pueden beneficiarse de kernels no lineales</li>
+<li>Se dispone de recursos computacionales para optimización</li>
+<li>La interpretabilidad individual de variables es secundaria</li>
+</ul>
+<p><strong>Preferir otros métodos cuando</strong>:</p>
+<ul>
+<li>n &gt;&gt; p (muchas observaciones, pocas variables): Regresión logística, Random Forest</li>
+<li>Se requiere interpretabilidad extrema: Árboles de decisión</li>
+<li>Se tienen recursos computacionales limitados: KNN, regresión logística</li>
+<li>Los datos son ruidosos con muchos outliers: Random Forest</li>
+</ul>
+<p><strong>El desafío de la interpretabilidad</strong></p>
+<p>SVM es menos interpretable que regresión logística o árboles. No obtenemos “coeficientes” fáciles de explicar. Sin embargo, en medicina de precisión basada en perfiles moleculares, frecuentemente lo que importa es la <strong>predicción precisa</strong> (¿responderá a este tratamiento?) más que entender exactamente cómo cada uno de 10,000 genes contribuye. Para interpretabilidad post-hoc, se pueden combinar con métodos como análisis de características discriminantes o SHAP values.</p>
 <section id="fundamentos-teóricos-4" class="level2" data-number="6.1">
 <h2 data-number="6.1" class="anchored" data-anchor-id="fundamentos-teóricos-4"><span class="header-section-number">6.1</span> Fundamentos Teóricos</h2>
 <section id="concepto-geométrico" class="level3" data-number="6.1.1">
@@ -2295,11 +2495,49 @@ Prediction Benigno Maligno
 <li><strong>Proteómica</strong>: Identificación de biomarcadores</li>
 <li><strong>Datos de alta dimensión</strong>: Donde p &gt;&gt; n</li>
 </ul>
+<hr>
 </section>
 </section>
 </section>
 <section id="k-nearest-neighbors-knn" class="level1" data-number="7">
 <h1 data-number="7"><span class="header-section-number">7</span> K-Nearest Neighbors (KNN)</h1>
+<p>Después de explorar métodos sofisticados como SVM y Random Forest, regresamos a uno de los algoritmos más intuitivos y antiguos del aprendizaje automático: K-Nearest Neighbors (KNN). Su simplicidad conceptual lo hace ideal para entender el aprendizaje automático, pero no lo subestimes: sigue siendo útil en aplicaciones médicas específicas.</p>
+<p><strong>La intuición clínica detrás de KNN</strong></p>
+<p>KNN opera bajo un principio que los médicos usan constantemente: <strong>“pacientes similares tienden a tener resultados similares”</strong>. Cuando un médico ve un caso nuevo, mentalmente lo compara con casos previos: “Este paciente me recuerda a tres casos de neumonía bacteriana que tuve el mes pasado, probablemente también lo sea”. KNN formaliza exactamente este razonamiento basado en casos.</p>
+<p>Esta aproximación se alinea con la <strong>medicina basada en casos</strong> (case-based reasoning), una metodología reconocida en educación y práctica médica. En lugar de aprender reglas generales abstractas, KNN memoriza todos los casos específicos y predice basándose en los más similares.</p>
+<p><strong>¿Cuándo es útil KNN en medicina?</strong></p>
+<p>Aunque no es el algoritmo más potente, KNN tiene nichos específicos donde destaca:</p>
+<p><strong>Ventajas únicas</strong>: - <strong>Simplicidad conceptual</strong>: Fácil de explicar a stakeholders no técnicos - <strong>Sin fase de entrenamiento</strong>: Útil cuando los datos cambian frecuentemente - <strong>Naturalmente multiclase</strong>: Maneja múltiples diagnósticos sin modificación - <strong>Estimación de incertidumbre</strong>: Las proporciones de vecinos dan confianza en la predicción - <strong>Detección de outliers</strong>: Pacientes sin vecinos cercanos son casos raros/atípicos</p>
+<p><strong>Aplicaciones prácticas en salud</strong>:</p>
+<ul>
+<li><strong>Imputación de datos faltantes</strong>: Completar valores faltantes en registros médicos basándose en pacientes similares</li>
+<li><strong>Sistemas de recomendación médica</strong>: Sugerir tratamientos basados en resultados de pacientes similares</li>
+<li><strong>Detección de pacientes raros</strong>: Identificar casos atípicos que requieren atención especial</li>
+<li><strong>Farmacovigilancia</strong>: Detectar reacciones adversas inusuales comparando con casos históricos</li>
+<li><strong>Medicina de urgencias</strong>: Clasificación rápida cuando no hay tiempo para entrenar modelos complejos</li>
+<li><strong>Investigación clínica</strong>: Matching de pacientes para estudios caso-control</li>
+</ul>
+<p><strong>Un ejemplo real de aplicación</strong>: El sistema de imputación en grandes bases de datos clínicas (como UK Biobank) usa variantes de KNN para completar datos faltantes. En lugar de descartar pacientes con información incompleta, KNN encuentra pacientes similares en características conocidas y usa sus valores para imputar los faltantes, preservando relaciones entre variables.</p>
+<p><strong>Las limitaciones importantes de KNN</strong></p>
+<p>KNN tiene desventajas significativas que debemos considerar:</p>
+<ul>
+<li><strong>Escala de variables</strong>: Absolutamente crítico normalizar. Una variable en mg/L vs otra en g/dL dominaría la distancia</li>
+<li><strong>Maldición de la dimensionalidad</strong>: Con muchas variables (&gt;20), todos los puntos parecen equidistantes</li>
+<li><strong>Costo computacional</strong>: Cada predicción requiere calcular distancias a TODOS los casos históricos</li>
+<li><strong>Almacenamiento</strong>: Debe mantener todos los datos de entrenamiento en memoria</li>
+<li><strong>Datos categóricos</strong>: Requiere codificación cuidadosa (no simplemente 1,2,3…)</li>
+<li><strong>Variables irrelevantes</strong>: “Contaminan” el cálculo de distancia</li>
+</ul>
+<p><strong>KNN como baseline</strong></p>
+<p>En investigación médica, KNN frecuentemente se usa como <strong>método de referencia</strong> (baseline). Si un algoritmo complejo no puede superar a KNN simple, probablemente el problema no requiere tanta complejidad, o hay problemas con la calidad de datos.</p>
+<p><strong>Mejoras modernas sobre KNN básico</strong>:</p>
+<ul>
+<li><strong>KNN ponderado</strong>: Vecinos más cercanos tienen más peso</li>
+<li><strong>KNN con selección de características</strong>: Usar solo variables relevantes</li>
+<li><strong>Metric learning</strong>: Aprender la métrica de distancia óptima para el problema</li>
+<li><strong>Approximate nearest neighbors</strong>: Algoritmos rápidos para grandes datasets (ej: LSH, k-d trees)</li>
+</ul>
+<p>En resumen, KNN es como el estetoscopio de machine learning: simple, confiable, no siempre el mejor, pero útil en muchas situaciones y excelente para entender conceptos fundamentales.</p>
 <section id="fundamentos-teóricos-5" class="level2" data-number="7.1">
 <h2 data-number="7.1" class="anchored" data-anchor-id="fundamentos-teóricos-5"><span class="header-section-number">7.1</span> Fundamentos Teóricos</h2>
 <section id="algoritmo" class="level3" data-number="7.1.1">
@@ -2679,11 +2917,49 @@ Prediction No Sí
 <li><strong>Sensible a calidad de datos</strong>: Requiere limpieza y preprocesamiento cuidadoso</li>
 <li><strong>Local</strong>: Decisiones basadas solo en vecindad, no patrones globales</li>
 </ul>
+<hr>
 </section>
 </section>
 </section>
 <section id="k-means-clustering" class="level1" data-number="8">
 <h1 data-number="8"><span class="header-section-number">8</span> K-Means Clustering</h1>
+<p>Hasta ahora hemos trabajado con <strong>aprendizaje supervisado</strong>: teníamos etiquetas conocidas (diabetes sí/no, enfermedad cardíaca sí/no) y entrenábamos modelos para predecirlas. Ahora damos un giro fundamental hacia el <strong>aprendizaje no supervisado</strong>, donde no tenemos etiquetas y buscamos descubrir patrones ocultos en los datos.</p>
+<p><strong>De la predicción al descubrimiento: un cambio de paradigma</strong></p>
+<p>En medicina, no siempre sabemos de antemano qué grupos o subtipos existen. K-Means clustering nos permite hacer preguntas exploratorias fundamentales: ¿Existen subtipos naturales de diabetes con perfiles metabólicos distintos? ¿Se agrupan los pacientes con hipertensión en categorías según sus patrones de biomarcadores? ¿Hay fenotipos distintos de respuesta a tratamiento?</p>
+<p>Este cambio de supervisado a no supervisado refleja la transición de <strong>medicina basada en protocolos</strong> a <strong>medicina de precisión</strong>. En lugar de tratar a todos los pacientes diabéticos igual, clustering puede revelar que existen 3-4 subgrupos con características fisiopatológicas distintas que requieren tratamientos diferenciados.</p>
+<p><strong>¿Por qué es importante el clustering en medicina moderna?</strong></p>
+<p>La medicina está viviendo una revolución de personalización. Cada vez más reconocemos que las enfermedades “clásicas” son en realidad heterogéneas, con subtipos que tienen causas, pronósticos y respuestas a tratamiento diferentes. El clustering es una herramienta clave para descubrir esta heterogeneidad.</p>
+<p><strong>Aplicaciones transformadoras en salud</strong>:</p>
+<ul>
+<li><strong>Diabetes heterogénea</strong>: Estudios escandinavos (Ahlqvist et al., Lancet Diabetes &amp; Endocrinology 2018) usaron clustering y identificaron 5 subtipos de diabetes con riesgos y complicaciones distintas, revolucionando cómo pensamos sobre esta enfermedad</li>
+<li><strong>Asma fenotípica</strong>: Clustering de pacientes asmáticos revela fenotipos (alérgico, eosinofílico, neutrofílico) que responden diferente a corticoides vs biológicos</li>
+<li><strong>Cáncer molecular</strong>: Clustering de perfiles genómicos identifica subtipos de cáncer de mama (Luminal A, Luminal B, HER2+, Basal) con pronósticos y tratamientos radicalmente diferentes</li>
+<li><strong>Sepsis heterogénea</strong>: Clustering identifica endotipos de sepsis con respuestas distintas a fluidos y vasopresores</li>
+<li><strong>Salud poblacional</strong>: Segmentación de pacientes en sistemas de salud para programas de manejo de enfermedad crónica</li>
+<li><strong>Farmacogenómica</strong>: Identificación de grupos de pacientes con perfiles de efectos adversos similares</li>
+</ul>
+<p><strong>Un caso revolucionario</strong>: El caso más impactante es probablemente la reclasificación molecular del cáncer de mama. Tradicionalmente clasificado por histología (ductal, lobular), el clustering de perfiles de expresión génica reveló subtipos moleculares (Perou et al., Nature 2000). Esto cambió completamente el tratamiento: ahora sabemos que un tumor Luminal A tiene mejor pronóstico y responde a hormonoterapia, mientras que uno Basal-like (triple negativo) requiere quimioterapia agresiva. <strong>Esto salvó innumerables vidas al evitar sobre-tratamiento en unos casos y sub-tratamiento en otros</strong>.</p>
+<p><strong>Clustering para medicina de precisión: del grupo al individuo</strong></p>
+<p>El flujo típico en investigación médica con clustering es:</p>
+<ol type="1">
+<li><strong>Descubrimiento</strong>: Usar clustering para identificar subgrupos en datos complejos</li>
+<li><strong>Caracterización</strong>: Estudiar qué hace únicos a cada cluster (biomarcadores, genética, pronóstico)</li>
+<li><strong>Validación</strong>: Confirmar clusters en poblaciones independientes</li>
+<li><strong>Clasificación</strong>: Desarrollar reglas simples (árbol de decisión, scores) para asignar nuevos pacientes al cluster correcto</li>
+<li><strong>Personalización</strong>: Adaptar tratamientos según cluster</li>
+</ol>
+<p><strong>Limitaciones y consideraciones críticas</strong></p>
+<p>El clustering tiene desafíos importantes en medicina:</p>
+<ul>
+<li><strong>Subjetividad</strong>: No hay respuesta “correcta” sobre número de clusters</li>
+<li><strong>Estabilidad</strong>: Clusters pueden cambiar con pequeñas variaciones en datos</li>
+<li><strong>Validación biológica necesaria</strong>: Clusters estadísticos deben tener significado biológico/clínico</li>
+<li><strong>Riesgo de sobre-interpretación</strong>: Encontrar patrones donde no hay (especialmente con pocas observaciones)</li>
+<li><strong>No implica causalidad</strong>: Clustering muestra asociación, no mecanismo</li>
+</ul>
+<p><strong>K-Means específicamente</strong></p>
+<p>K-Means es el algoritmo de clustering más popular por su simplicidad y eficiencia. Asume clusters esféricos de tamaño similar, lo cual puede no ser cierto en medicina (por ejemplo, una enfermedad rara formará un cluster pequeño). Para casos más complejos, existen alternativas como clustering jerárquico, DBSCAN, o Gaussian Mixture Models.</p>
+<p>En medicina, K-Means es excelente como <strong>punto de partida exploratorio</strong>. Nos da una primera aproximación a la estructura de los datos que luego podemos refinar con métodos más sofisticados o validar con conocimiento clínico.</p>
 <section id="fundamentos-teóricos-6" class="level2" data-number="8.1">
 <h2 data-number="8.1" class="anchored" data-anchor-id="fundamentos-teóricos-6"><span class="header-section-number">8.1</span> Fundamentos Teóricos</h2>
 <section id="concepto" class="level3" data-number="8.1.1">
@@ -3181,11 +3457,68 @@ Promedio Silhouette Width: 0.326 </code></pre>
 <li><strong>Segmentación de pacientes</strong>: Marketing de salud, programas preventivos</li>
 </ol>
 <p><strong>Importante</strong>: Clustering es <strong>exploratorio</strong>. Requiere validación clínica y biológica de clusters.</p>
+<hr>
 </section>
 </section>
 </section>
 <section id="análisis-de-componentes-principales-pca" class="level1" data-number="9">
 <h1 data-number="9"><span class="header-section-number">9</span> Análisis de Componentes Principales (PCA)</h1>
+<p>Después de explorar clustering, que nos ayudó a encontrar grupos naturales en datos, ahora abordamos otro desafío fundamental del aprendizaje no supervisado: <strong>la maldición de la dimensionalidad</strong>. PCA es la técnica más utilizada para reducir la complejidad de datos médicos de alta dimensión, convirtiendo miles de variables en unas pocas componentes informativas.</p>
+<p><strong>El problema de “demasiadas variables, muy pocas muestras”</strong></p>
+<p>La medicina moderna enfrenta una paradoja: gracias a tecnologías ómicas (genómica, proteómica, metabolómica) y dispositivos de monitoreo, podemos medir miles de variables en cada paciente. Pero conseguir pacientes es caro, lento y éticamente complejo. Esto crea el escenario temido de <strong>p &gt;&gt; n</strong>: muchas más variables que observaciones.</p>
+<p><strong>Ejemplos reales del problema</strong>:</p>
+<ul>
+<li><strong>Estudio de cáncer raro</strong>: 20,000 genes medidos en 80 pacientes</li>
+<li><strong>Ensayo de biomarker discovery</strong>: 500 proteínas en 100 muestras de suero</li>
+<li><strong>Neuroimagen funcional</strong>: 100,000 voxeles cerebrales en 50 sujetos</li>
+<li><strong>Wearables en cardiología</strong>: 10,000 puntos de frecuencia cardíaca por paciente/día</li>
+</ul>
+<p>Con tantas variables, surgen problemas devastadores:</p>
+<ul>
+<li><strong>Sobreajuste masivo</strong>: Los modelos “memorizan” ruido en lugar de señal real</li>
+<li><strong>Multicolinealidad severa</strong>: Muchas variables están correlacionadas (genes en misma vía, proteínas relacionadas)</li>
+<li><strong>Imposibilidad computacional</strong>: Algunos algoritmos no pueden manejar matriz tan grande</li>
+<li><strong>Imposibilidad de visualización</strong>: No podemos graficar 10,000 dimensiones</li>
+<li><strong>Interpretación imposible</strong>: ¿Cómo explicar un modelo con 5,000 coeficientes?</li>
+</ul>
+<p><strong>PCA al rescate: de miles de variables a puñado de componentes</strong></p>
+<p>PCA nos permite “comprimir” información. En lugar de 10,000 genes, podemos trabajar con 10-20 componentes principales que capturan 80-90% de la variabilidad total. Es como resumir un libro de 500 páginas en 5 páginas manteniendo las ideas esenciales.</p>
+<p><strong>¿Cómo revolucionó PCA la investigación médica?</strong></p>
+<p>PCA ha sido fundamental en algunos de los avances más importantes de la medicina moderna:</p>
+<p><strong>Aplicaciones transformadoras</strong>:</p>
+<ul>
+<li><p><strong>Genómica del cáncer</strong>: El análisis seminal de subtipos moleculares de cáncer (Perou et al., Nature 2000) usó PCA para reducir 8,000 genes a componentes principales, revelando que los primeros 2-3 PCs separaban perfectamente subtipos con pronósticos radicalmente diferentes</p></li>
+<li><p><strong>Farmacogenómica</strong>: PCA de variantes genéticas identifica estructura poblacional (ancestría), crucial para estudios de asociación genética y medicina personalizada</p></li>
+<li><p><strong>Metabolómica clínica</strong>: Reducir 300 metabolitos a 5-10 componentes que representan “firmas metabólicas” de enfermedad</p></li>
+<li><p><strong>Neuroimagen</strong>: Comprimir millones de voxeles a componentes que representan redes cerebrales funcionales</p></li>
+<li><p><strong>Calidad de vida</strong>: Múltiples cuestionarios (SF-36, etc.) resumidos en componentes de “salud física” y “salud mental”</p></li>
+<li><p><strong>Epidemiología social</strong>: Indicadores socioeconómicos (educación, ingresos, vivienda) resumidos en índice de deprivación</p></li>
+</ul>
+<p><strong>Un caso icónico</strong>: En 2008, Novembre et al.&nbsp;publicaron en Nature que aplicar PCA a variantes genéticas de europeos reproducía casi perfectamente el mapa geográfico de Europa. Los primeros 2 componentes principales capturaban gradientes norte-sur y este-oeste de variación genética. Esto demostró que PCA puede extraer información geográfica/poblacional de datos genéticos puros, revolucionando estudios de farmacogenética que deben controlar por ancestría.</p>
+<p><strong>PCA no es magia: limitaciones importantes</strong></p>
+<ul>
+<li><strong>Linealidad</strong>: Solo captura relaciones lineales. Relaciones complejas requieren métodos no lineales (t-SNE, UMAP)</li>
+<li><strong>Interpretabilidad</strong>: Un PC es combinación lineal de todas las variables originales. “PC1 explica 30% de varianza” no tiene significado biológico directo</li>
+<li><strong>Sensibilidad a escala</strong>: Requiere estandarización cuidadosa</li>
+<li><strong>Pérdida de información</strong>: Reducir dimensión siempre descarta algo. Debemos verificar que lo descartado sea ruido, no señal</li>
+</ul>
+<p><strong>Cuándo usar PCA vs otras técnicas</strong>:</p>
+<ul>
+<li><strong>PCA</strong>: Reducción dimensional previa a análisis supervisado, visualización exploratoria</li>
+<li><strong>t-SNE/UMAP</strong>: Visualización de estructura compleja (no para modelado predictivo)</li>
+<li><strong>Autoencoders</strong>: Reducción dimensional no lineal cuando PCA no captura estructura</li>
+<li><strong>Selección de variables</strong>: Cuando necesitamos mantener variables interpretables originales</li>
+</ul>
+<p><strong>El flujo típico con PCA en investigación médica</strong>:</p>
+<ol type="1">
+<li><strong>Preprocesamiento</strong>: Estandarizar variables</li>
+<li><strong>PCA</strong>: Reducir dimensión</li>
+<li><strong>Exploración</strong>: Visualizar scores (pacientes) y loadings (variables)</li>
+<li><strong>Selección</strong>: Retener PCs que explican 70-90% varianza</li>
+<li><strong>Modelado</strong>: Usar PCs como predictores en regresión/clasificación</li>
+<li><strong>Interpretación</strong>: Analizar qué variables originales contribuyen a PCs importantes</li>
+</ol>
+<p>PCA es como el telescopio de machine learning en medicina: nos permite ver patrones en vastas cantidades de datos que serían invisibles a simple vista.</p>
 <section id="fundamentos-teóricos-7" class="level2" data-number="9.1">
 <h2 data-number="9.1" class="anchored" data-anchor-id="fundamentos-teóricos-7"><span class="header-section-number">9.1</span> Fundamentos Teóricos</h2>
 <section id="motivación" class="level3" data-number="9.1.1">
@@ -3471,7 +3804,7 @@ Primeros 3 PCs explican 44.65 % de varianza</code></pre>
 </details>
 <div class="cell-output-display">
 <div class="plotly html-widget html-fill-item" id="htmlwidget-8b4d9fda282e87fe7947" style="width:100%;height:464px;"></div>
-<script type="application/json" data-for="htmlwidget-8b4d9fda282e87fe7947">{"x":{"visdat":{"25f85df533b":["function () ","plotlyVisDat"]},"cur_data":"25f85df533b","attrs":{"25f85df533b":{"x":{},"y":{},"z":{},"mode":"markers","marker":{"size":5},"color":{},"colors":["#E74C3C","#3498DB","#2ECC71"],"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"type":"scatter3d"}},"layout":{"margin":{"b":40,"l":60,"t":25,"r":10},"title":"PCA 3D - Subtipos de Cáncer","scene":{"xaxis":{"title":"PC1 (21.3%)"},"yaxis":{"title":"PC2 (20%)"},"zaxis":{"title":"PC3 (3.3%)"}},"hovermode":"closest","showlegend":true},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"data":[{"x":[-3.4481147598081834,-1.8231521605866887,-3.248086558180082,-3.0601504838864892,-2.9717657420315602,-2.8810129806299303,-3.2663045991548971,-3.0301072971702769,-3.3740741493560238,-3.023381086356145,-3.8483064299185537,-2.8429232248861389,-3.0326362993069127,-2.8905051323716449,-3.1497088602628414,-3.0295500691947734,-3.661495930183182,-2.5759389175578917,-2.5805384198504031,-3.0256859852700466,-4.0730465305536399,-2.9250501240483411,-1.8642302972924025,-3.5996095752092425,-3.8981368156853882,-3.2122568176113422,-3.2878541081187493,-2.3264309487438091,-3.1231069680662977,-3.1216541939330962,-3.1637442994186697,-2.9562598769474198,-2.8458779101493539,-3.3722146016873769,-4.6426866241960134,-2.9312257605394536,-4.2139874579709096,-2.4337147889680861,-1.712819691279567,-2.5686150420880978,-2.7568663680636671,-3.0315046063586304,-3.2608292845188482,-1.9138169301676418,-3.2400604223695231,-2.4164915299805831,-3.1231424483552788,-3.210960333440418,-3.7537570782079621,-2.3108046932921043],"y":[3.0902513309075981,2.8104298984052996,2.9536522328129733,4.3761985166816588,3.4677979127721188,3.8906559928155726,3.9501028131613931,3.2678946592301137,3.911909140928957,2.6600175886383552,4.3450589424233437,3.2954056780281373,2.7031335694973659,3.1751860985116926,4.0411518009399616,2.3340277425780207,3.2423863725306425,3.3093211626436734,3.575743702040767,3.5148836703816491,2.8890398847468579,3.8681063980137123,3.9378496283017945,2.8924439790188226,4.3674736475629983,2.9831455324254508,3.3537135083606704,2.4504407115282336,3.7518519041841034,3.4400224551403826,3.1872148604256556,4.0638672107770146,3.6598412346491371,2.226823616054153,3.1081725231311363,1.6236859073642409,2.5641391284646602,2.3575768617838402,3.8898452009434736,3.7111696458723502,3.3943232360200035,2.0683414989511268,2.9446925061598783,3.2749128648402075,2.7993307488366281,2.7761516563363973,3.5912487125333383,3.4112587057945034,2.7581656571449802,2.4220353906471193],"z":[-2.1792408807299273,-0.62091989160554317,-1.0210178297948411,-1.842458278066019,0.45405331426623524,1.1389019096360531,0.74232592503959727,-2.5948369854877855,-0.29571869649739185,1.5135879145124358,-2.1529457658917277,0.19164568838337537,0.0052208907471273935,-0.48678167487209256,1.2130661502955509,0.34148117342672846,-1.0456239222811607,-1.5348791500336891,2.0698939792782696,1.0691675133881577,-1.1287248061195694,0.51206177388886331,0.66363366677526114,-0.32830995793573065,0.60057284867555027,-0.77080031589843001,0.47983373428090886,2.5635407106565737,-2.0089092524074075,-0.44435692778778557,0.14632928841040427,2.4625908328909332,2.0109691178949514,0.35421395333411465,-0.27188304966185928,0.362440536044216,-1.1660633960796116,0.4488123447634621,2.2917879156451924,1.2361574057836469,-1.2819434693507135,0.95755211863152168,0.97666956603325183,0.78605128755227383,-1.9521256747670694,-1.1551211119734952,1.6287546864523708,0.64559218354058334,-1.2446464139737252,0.19297925907908897],"mode":"markers","marker":{"color":"rgba(231,76,60,1)","size":5,"line":{"color":"rgba(231,76,60,1)"}},"type":"scatter3d","name":"Tipo_A","textfont":{"color":"rgba(231,76,60,1)"},"error_y":{"color":"rgba(231,76,60,1)"},"error_x":{"color":"rgba(231,76,60,1)"},"line":{"color":"rgba(231,76,60,1)"},"frame":null},{"x":[4.6552795939266778,4.2599729652026941,5.1466785730917284,4.9226280552774568,5.007656006695643,4.4167221809182822,4.4484906773891488,5.2820726610479225,4.8825958811647929,3.8289036624838477,5.6326692642707332,4.5585228766469781,4.0387528098064696,3.4888821003841008,4.1063224522531758,4.6449496206285863,2.8242833602766186,3.7882771791742278,3.9642498034679821,5.4722513822461387,3.7846418172709329,5.0557573056885587,4.3937878936577155,3.968830566166333,4.9513066173442217,4.7932850920044858,4.185588011905585,3.8533604157262831,4.6143128526100403,4.1984537044771306,4.9662966067081387,5.1584916989217344,4.2859735134360788,4.1634763627551639,3.2322515976203237,4.6435983078943632,4.1412303867696449,4.6386723146793365,4.7023237513108604,4.865181925333113,4.2042903161663263,4.2122720324042797,5.286738333433493,3.7151383729649297,3.9375427270415835,4.1913356026538331,4.5336420761921019,3.6794447557405157,5.4628899414443302,4.3313356644354855],"y":[-0.11566376451926687,1.2005325370386939,0.69534268000142863,1.2468354478275223,0.14184351271143503,-0.6276458161799342,0.43719494446129931,0.64640267409841379,1.450351482904497,0.84850446478762653,1.2516490591354903,0.79198517132755697,1.8766852253826516,1.7009090288405897,2.5087191549434378,1.3919583431831377,1.2373503038198801,1.0030127484173528,0.49830353219365386,1.6151208886975448,1.1314016476135358,0.86506562408599164,1.3358249522269272,1.3458053134268584,1.6105446144520466,0.58188506196403755,0.46384308885073189,0.96991631152742597,1.3040675822939605,1.4266360479434519,0.47253991808239526,1.0278953388797007,0.42198194568285002,-0.70098034892516936,1.8877437428943042,0.53770606467659676,2.4415699487440645,0.52972320003408457,0.96751900792129975,1.8415748768704214,0.0054713166299192179,-0.19092913371524398,0.091371519795714187,1.3588282225115367,1.0281068065120722,-0.97687303091533595,1.898312770662643,0.54862444455421178,0.53999041680185866,1.2156410993493623],"z":[0.22214470867043709,0.30145926578327165,0.7333381140736468,-2.2041891593570959,0.62736364486184582,-2.0010913725937831,-2.3626948250296311,0.54741927926207068,-1.757405593165714,-0.95852997014894337,0.041531113597632119,1.5032266913156782,-1.4731438354520778,0.81755879180646729,-0.4939718627732147,1.8468893443646919,-1.3025227348958017,-0.85024276208202743,0.13358584534773266,-0.058332043098313302,0.58044701406495802,-1.2195476811605412,-0.64434609726712644,-1.8093874435760622,-1.006640868780176,1.3639529489189379,1.4228574120417332,-0.39805117938695389,1.4772371313114234,-0.12820446843186636,0.90687733138671744,1.5362004390542185,-1.1539076320770052,-1.8619585646178185,-1.0347681609544952,0.26586923214367392,-0.0061480872006986643,-1.1978578689602566,1.3643000656893216,2.3133807385704661,0.93901875044897487,0.66870574892719703,-1.2514053846362798,0.8644735835707027,-0.096632632887777875,1.9883372832154291,-1.4910526232901782,-0.20846259800118133,-1.4268464759813253,1.1734218063013231],"mode":"markers","marker":{"color":"rgba(52,152,219,1)","size":5,"line":{"color":"rgba(52,152,219,1)"}},"type":"scatter3d","name":"Tipo_B","textfont":{"color":"rgba(52,152,219,1)"},"error_y":{"color":"rgba(52,152,219,1)"},"error_x":{"color":"rgba(52,152,219,1)"},"line":{"color":"rgba(52,152,219,1)"},"frame":null},{"x":[-2.4039797964946037,-1.7755286107060926,-1.9667336441178451,-1.4943228763005694,-0.7935966478054346,-1.2264453083745674,-1.0679631556301623,-1.434349486566276,-1.9412149336618927,-1.4085461553991845,-1.241530119238982,-0.71371372839209046,-1.7482145252536936,-1.0762954124027,-1.5568232896701715,-0.72647715230280996,-1.0504069682578845,-0.99251378843272853,-1.3541696854320633,-1.3218091710923452,-1.0391019615751542,-1.940902838097623,-1.3578712455349768,-1.2952682496509409,-0.77128447278872059,-0.83417000246670336,-2.167507208154174,-2.0053084056483068,-0.68717564267841547,-0.99639239779805899,-0.90652116186490583,-1.5132572499468089,-1.7325085716952602,-1.5985830582162637,-0.7986723220525267,-1.217446272878135,-2.3596171789803222,-1.5073452979920339,0.020873059388598236,-1.3186529704012584,-1.565235324473383,-2.2883206592839236,-0.59407698331979031,-0.59772004685183977,-1.6329689256471012,-1.1266334628902517,-2.4673817268157108,-1.5773790377761316,-1.7005646366136782,-2.59578774964965],"y":[-3.9451799181944165,-3.8013637584708801,-3.8618823469028825,-3.8315635172942417,-3.566516666351653,-3.633221941238149,-2.9240149195686027,-3.7955059695109794,-4.021166492557386,-4.5617136463822741,-4.9105278075288368,-4.3272862805303678,-4.649935549381925,-3.9260137931913759,-5.2504187320063673,-3.8534115307556109,-4.1483753944619863,-4.1529481506958374,-4.1300390162826481,-3.3830046205757784,-4.7446883125219461,-4.2549732979057158,-4.1119708701124527,-4.6067615328155593,-5.0529467716681493,-3.3022370490308095,-3.5287965426256158,-3.8893823447778861,-4.4407350336339517,-3.7371932090897229,-4.7780141417395159,-4.0843061439596289,-4.3725277133506362,-4.841751528116081,-4.11447391678057,-4.4459155954705869,-4.3304662124781936,-3.7074497793962107,-3.6781200407090813,-3.749605611041396,-2.9799911062729514,-6.2109305458395685,-3.8660517041635836,-4.4708376144362756,-4.2966018511756232,-2.6339377245373181,-4.8753103504375526,-4.9169205109881311,-4.5829750095927384,-4.1823315158977525],"z":[-1.218856835373638,0.17720450107494443,0.89589326763407418,1.0005835368224856,-0.76935735550468975,-2.5017069345956031,-0.0031512463791149303,1.3894464863165883,-0.026428231327342178,1.9024795955299887,0.65821259783627672,-0.96826316456511585,-0.94392166441177361,1.3159399483799332,0.53829429276699214,0.59853645018878554,0.6618086317526346,-0.33439871505691543,1.0784415363947439,2.6838046001899407,-0.9282421241472848,-0.92987037597935895,1.2238442654362143,-0.017910864593767159,3.3461355275651874,1.3682116354995482,0.17240140839801027,0.0088854488337868909,0.96635223032992412,0.3171282042030148,0.98306756196326217,-1.7454956134618913,-0.15969827449774981,-1.024109494555665,-1.6331130468435506,0.012332129561352212,-3.6108797840738962,1.6775286467076707,0.64068946229303758,0.32874879140514091,-1.5329904305485047,-0.77358954937211377,-0.26229626892478525,1.4412930664817059,0.79455498793605539,0.73931788319045888,-2.6340238424070139,-0.36344138188663677,-1.6036051283145913,-0.71062096488405024],"mode":"markers","marker":{"color":"rgba(46,204,113,1)","size":5,"line":{"color":"rgba(46,204,113,1)"}},"type":"scatter3d","name":"Tipo_C","textfont":{"color":"rgba(46,204,113,1)"},"error_y":{"color":"rgba(46,204,113,1)"},"error_x":{"color":"rgba(46,204,113,1)"},"line":{"color":"rgba(46,204,113,1)"},"frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+<script type="application/json" data-for="htmlwidget-8b4d9fda282e87fe7947">{"x":{"visdat":{"592063b82180":["function () ","plotlyVisDat"]},"cur_data":"592063b82180","attrs":{"592063b82180":{"x":{},"y":{},"z":{},"mode":"markers","marker":{"size":5},"color":{},"colors":["#E74C3C","#3498DB","#2ECC71"],"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"type":"scatter3d"}},"layout":{"margin":{"b":40,"l":60,"t":25,"r":10},"title":"PCA 3D - Subtipos de Cáncer","scene":{"xaxis":{"title":"PC1 (21.3%)"},"yaxis":{"title":"PC2 (20%)"},"zaxis":{"title":"PC3 (3.3%)"}},"hovermode":"closest","showlegend":true},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"data":[{"x":[-3.4481147598081834,-1.8231521605866887,-3.248086558180082,-3.0601504838864892,-2.9717657420315602,-2.8810129806299303,-3.2663045991548971,-3.0301072971702769,-3.3740741493560238,-3.023381086356145,-3.8483064299185537,-2.8429232248861389,-3.0326362993069127,-2.8905051323716449,-3.1497088602628414,-3.0295500691947734,-3.661495930183182,-2.5759389175578917,-2.5805384198504031,-3.0256859852700466,-4.0730465305536399,-2.9250501240483411,-1.8642302972924025,-3.5996095752092425,-3.8981368156853882,-3.2122568176113422,-3.2878541081187493,-2.3264309487438091,-3.1231069680662977,-3.1216541939330962,-3.1637442994186697,-2.9562598769474198,-2.8458779101493539,-3.3722146016873769,-4.6426866241960134,-2.9312257605394536,-4.2139874579709096,-2.4337147889680861,-1.712819691279567,-2.5686150420880978,-2.7568663680636671,-3.0315046063586304,-3.2608292845188482,-1.9138169301676418,-3.2400604223695231,-2.4164915299805831,-3.1231424483552788,-3.210960333440418,-3.7537570782079621,-2.3108046932921043],"y":[3.0902513309075981,2.8104298984052996,2.9536522328129733,4.3761985166816588,3.4677979127721188,3.8906559928155726,3.9501028131613931,3.2678946592301137,3.911909140928957,2.6600175886383552,4.3450589424233437,3.2954056780281373,2.7031335694973659,3.1751860985116926,4.0411518009399616,2.3340277425780207,3.2423863725306425,3.3093211626436734,3.575743702040767,3.5148836703816491,2.8890398847468579,3.8681063980137123,3.9378496283017945,2.8924439790188226,4.3674736475629983,2.9831455324254508,3.3537135083606704,2.4504407115282336,3.7518519041841034,3.4400224551403826,3.1872148604256556,4.0638672107770146,3.6598412346491371,2.226823616054153,3.1081725231311363,1.6236859073642409,2.5641391284646602,2.3575768617838402,3.8898452009434736,3.7111696458723502,3.3943232360200035,2.0683414989511268,2.9446925061598783,3.2749128648402075,2.7993307488366281,2.7761516563363973,3.5912487125333383,3.4112587057945034,2.7581656571449802,2.4220353906471193],"z":[-2.1792408807299273,-0.62091989160554317,-1.0210178297948411,-1.842458278066019,0.45405331426623524,1.1389019096360531,0.74232592503959727,-2.5948369854877855,-0.29571869649739185,1.5135879145124358,-2.1529457658917277,0.19164568838337537,0.0052208907471273935,-0.48678167487209256,1.2130661502955509,0.34148117342672846,-1.0456239222811607,-1.5348791500336891,2.0698939792782696,1.0691675133881577,-1.1287248061195694,0.51206177388886331,0.66363366677526114,-0.32830995793573065,0.60057284867555027,-0.77080031589843001,0.47983373428090886,2.5635407106565737,-2.0089092524074075,-0.44435692778778557,0.14632928841040427,2.4625908328909332,2.0109691178949514,0.35421395333411465,-0.27188304966185928,0.362440536044216,-1.1660633960796116,0.4488123447634621,2.2917879156451924,1.2361574057836469,-1.2819434693507135,0.95755211863152168,0.97666956603325183,0.78605128755227383,-1.9521256747670694,-1.1551211119734952,1.6287546864523708,0.64559218354058334,-1.2446464139737252,0.19297925907908897],"mode":"markers","marker":{"color":"rgba(231,76,60,1)","size":5,"line":{"color":"rgba(231,76,60,1)"}},"type":"scatter3d","name":"Tipo_A","textfont":{"color":"rgba(231,76,60,1)"},"error_y":{"color":"rgba(231,76,60,1)"},"error_x":{"color":"rgba(231,76,60,1)"},"line":{"color":"rgba(231,76,60,1)"},"frame":null},{"x":[4.6552795939266778,4.2599729652026941,5.1466785730917284,4.9226280552774568,5.007656006695643,4.4167221809182822,4.4484906773891488,5.2820726610479225,4.8825958811647929,3.8289036624838477,5.6326692642707332,4.5585228766469781,4.0387528098064696,3.4888821003841008,4.1063224522531758,4.6449496206285863,2.8242833602766186,3.7882771791742278,3.9642498034679821,5.4722513822461387,3.7846418172709329,5.0557573056885587,4.3937878936577155,3.968830566166333,4.9513066173442217,4.7932850920044858,4.185588011905585,3.8533604157262831,4.6143128526100403,4.1984537044771306,4.9662966067081387,5.1584916989217344,4.2859735134360788,4.1634763627551639,3.2322515976203237,4.6435983078943632,4.1412303867696449,4.6386723146793365,4.7023237513108604,4.865181925333113,4.2042903161663263,4.2122720324042797,5.286738333433493,3.7151383729649297,3.9375427270415835,4.1913356026538331,4.5336420761921019,3.6794447557405157,5.4628899414443302,4.3313356644354855],"y":[-0.11566376451926687,1.2005325370386939,0.69534268000142863,1.2468354478275223,0.14184351271143503,-0.6276458161799342,0.43719494446129931,0.64640267409841379,1.450351482904497,0.84850446478762653,1.2516490591354903,0.79198517132755697,1.8766852253826516,1.7009090288405897,2.5087191549434378,1.3919583431831377,1.2373503038198801,1.0030127484173528,0.49830353219365386,1.6151208886975448,1.1314016476135358,0.86506562408599164,1.3358249522269272,1.3458053134268584,1.6105446144520466,0.58188506196403755,0.46384308885073189,0.96991631152742597,1.3040675822939605,1.4266360479434519,0.47253991808239526,1.0278953388797007,0.42198194568285002,-0.70098034892516936,1.8877437428943042,0.53770606467659676,2.4415699487440645,0.52972320003408457,0.96751900792129975,1.8415748768704214,0.0054713166299192179,-0.19092913371524398,0.091371519795714187,1.3588282225115367,1.0281068065120722,-0.97687303091533595,1.898312770662643,0.54862444455421178,0.53999041680185866,1.2156410993493623],"z":[0.22214470867043709,0.30145926578327165,0.7333381140736468,-2.2041891593570959,0.62736364486184582,-2.0010913725937831,-2.3626948250296311,0.54741927926207068,-1.757405593165714,-0.95852997014894337,0.041531113597632119,1.5032266913156782,-1.4731438354520778,0.81755879180646729,-0.4939718627732147,1.8468893443646919,-1.3025227348958017,-0.85024276208202743,0.13358584534773266,-0.058332043098313302,0.58044701406495802,-1.2195476811605412,-0.64434609726712644,-1.8093874435760622,-1.006640868780176,1.3639529489189379,1.4228574120417332,-0.39805117938695389,1.4772371313114234,-0.12820446843186636,0.90687733138671744,1.5362004390542185,-1.1539076320770052,-1.8619585646178185,-1.0347681609544952,0.26586923214367392,-0.0061480872006986643,-1.1978578689602566,1.3643000656893216,2.3133807385704661,0.93901875044897487,0.66870574892719703,-1.2514053846362798,0.8644735835707027,-0.096632632887777875,1.9883372832154291,-1.4910526232901782,-0.20846259800118133,-1.4268464759813253,1.1734218063013231],"mode":"markers","marker":{"color":"rgba(52,152,219,1)","size":5,"line":{"color":"rgba(52,152,219,1)"}},"type":"scatter3d","name":"Tipo_B","textfont":{"color":"rgba(52,152,219,1)"},"error_y":{"color":"rgba(52,152,219,1)"},"error_x":{"color":"rgba(52,152,219,1)"},"line":{"color":"rgba(52,152,219,1)"},"frame":null},{"x":[-2.4039797964946037,-1.7755286107060926,-1.9667336441178451,-1.4943228763005694,-0.7935966478054346,-1.2264453083745674,-1.0679631556301623,-1.434349486566276,-1.9412149336618927,-1.4085461553991845,-1.241530119238982,-0.71371372839209046,-1.7482145252536936,-1.0762954124027,-1.5568232896701715,-0.72647715230280996,-1.0504069682578845,-0.99251378843272853,-1.3541696854320633,-1.3218091710923452,-1.0391019615751542,-1.940902838097623,-1.3578712455349768,-1.2952682496509409,-0.77128447278872059,-0.83417000246670336,-2.167507208154174,-2.0053084056483068,-0.68717564267841547,-0.99639239779805899,-0.90652116186490583,-1.5132572499468089,-1.7325085716952602,-1.5985830582162637,-0.7986723220525267,-1.217446272878135,-2.3596171789803222,-1.5073452979920339,0.020873059388598236,-1.3186529704012584,-1.565235324473383,-2.2883206592839236,-0.59407698331979031,-0.59772004685183977,-1.6329689256471012,-1.1266334628902517,-2.4673817268157108,-1.5773790377761316,-1.7005646366136782,-2.59578774964965],"y":[-3.9451799181944165,-3.8013637584708801,-3.8618823469028825,-3.8315635172942417,-3.566516666351653,-3.633221941238149,-2.9240149195686027,-3.7955059695109794,-4.021166492557386,-4.5617136463822741,-4.9105278075288368,-4.3272862805303678,-4.649935549381925,-3.9260137931913759,-5.2504187320063673,-3.8534115307556109,-4.1483753944619863,-4.1529481506958374,-4.1300390162826481,-3.3830046205757784,-4.7446883125219461,-4.2549732979057158,-4.1119708701124527,-4.6067615328155593,-5.0529467716681493,-3.3022370490308095,-3.5287965426256158,-3.8893823447778861,-4.4407350336339517,-3.7371932090897229,-4.7780141417395159,-4.0843061439596289,-4.3725277133506362,-4.841751528116081,-4.11447391678057,-4.4459155954705869,-4.3304662124781936,-3.7074497793962107,-3.6781200407090813,-3.749605611041396,-2.9799911062729514,-6.2109305458395685,-3.8660517041635836,-4.4708376144362756,-4.2966018511756232,-2.6339377245373181,-4.8753103504375526,-4.9169205109881311,-4.5829750095927384,-4.1823315158977525],"z":[-1.218856835373638,0.17720450107494443,0.89589326763407418,1.0005835368224856,-0.76935735550468975,-2.5017069345956031,-0.0031512463791149303,1.3894464863165883,-0.026428231327342178,1.9024795955299887,0.65821259783627672,-0.96826316456511585,-0.94392166441177361,1.3159399483799332,0.53829429276699214,0.59853645018878554,0.6618086317526346,-0.33439871505691543,1.0784415363947439,2.6838046001899407,-0.9282421241472848,-0.92987037597935895,1.2238442654362143,-0.017910864593767159,3.3461355275651874,1.3682116354995482,0.17240140839801027,0.0088854488337868909,0.96635223032992412,0.3171282042030148,0.98306756196326217,-1.7454956134618913,-0.15969827449774981,-1.024109494555665,-1.6331130468435506,0.012332129561352212,-3.6108797840738962,1.6775286467076707,0.64068946229303758,0.32874879140514091,-1.5329904305485047,-0.77358954937211377,-0.26229626892478525,1.4412930664817059,0.79455498793605539,0.73931788319045888,-2.6340238424070139,-0.36344138188663677,-1.6036051283145913,-0.71062096488405024],"mode":"markers","marker":{"color":"rgba(46,204,113,1)","size":5,"line":{"color":"rgba(46,204,113,1)"}},"type":"scatter3d","name":"Tipo_C","textfont":{"color":"rgba(46,204,113,1)"},"error_y":{"color":"rgba(46,204,113,1)"},"error_x":{"color":"rgba(46,204,113,1)"},"line":{"color":"rgba(46,204,113,1)"},"frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
 </div>
 <details open="" class="code-fold">
 <summary>Code</summary>
@@ -3667,11 +4000,76 @@ Number of Fisher Scoring iterations: 25</code></pre>
 <li><strong>Análisis de comorbilidad</strong>: Patrones de co-ocurrencia</li>
 </ol>
 <p><strong>Interpretación clínica</strong>: PCs no tienen significado biológico directo. Requiere análisis de loadings para entender qué variables originales contribuyen.</p>
+<hr>
 </section>
 </section>
 </section>
 <section id="validación-y-comparación-de-modelos" class="level1" data-number="10">
 <h1 data-number="10"><span class="header-section-number">10</span> Validación y Comparación de Modelos</h1>
+<p>Hemos aprendido múltiples algoritmos de machine learning, cada uno con sus fortalezas. Pero ahora enfrentamos la pregunta crucial que determina si nuestro modelo es útil en la práctica clínica o solo un ejercicio académico: <strong>¿Funcionará en pacientes reales que nunca ha visto?</strong></p>
+<p>Esta sección es posiblemente la más importante de todo el documento. Un modelo brillante en datos de entrenamiento pero que falla en pacientes nuevos no solo es inútil, sino potencialmente peligroso. En medicina, donde las decisiones basadas en modelos pueden afectar vidas, la validación rigurosa no es opcional, es <strong>ética y legalmente obligatoria</strong>.</p>
+<p><strong>El escándalo de los modelos no validados</strong></p>
+<p>La historia de machine learning en medicina está llena de advertencias sobre validación inadecuada:</p>
+<ul>
+<li><p><strong>IBM Watson for Oncology</strong>: Promocionado masivamente, pero estudios independientes mostraron recomendaciones incorrectas y peligrosas en &gt;30% de casos. El problema: entrenado principalmente con casos hipotéticos del Memorial Sloan Kettering, no validado adecuadamente en poblaciones diversas</p></li>
+<li><p><strong>Sepsis prediction models</strong>: Un estudio de 2019 en JAMA Internal Medicine mostró que modelos de predicción de sepsis con AUC &gt;0.9 en datos internos caían a 0.6-0.7 en validación externa. La razón: sobreajuste a peculiaridades de un único hospital</p></li>
+<li><p><strong>COVID-19 diagnostic models</strong>: De 232 modelos publicados en 2020, una revisión sistemática encontró que <strong>ninguno era adecuado para uso clínico</strong> debido a validación inadecuada, sesgos de selección y sobreajuste</p></li>
+</ul>
+<p><strong>¿Por qué fallan tantos modelos médicos en validación?</strong></p>
+<p>Los desafíos únicos de validación en medicina incluyen:</p>
+<ol type="1">
+<li><strong>Heterogeneidad poblacional</strong>: Modelo entrenado en hospital urbano falla en rural</li>
+<li><strong>Deriva temporal</strong>: Protocolos clínicos cambian, modelo queda obsoleto</li>
+<li><strong>Variabilidad en medición</strong>: Diferentes laboratorios, equipos, protocolos</li>
+<li><strong>Prevalencia variable</strong>: Modelo entrenado con 50% prevalencia falla con 5% real</li>
+<li><strong>Sesgos de selección</strong>: Datos de conveniencia no representan población real</li>
+<li><strong>Data leakage</strong>: Información del futuro contamina predicción (ej: usar resultado de laboratorio post-diagnóstico para predecir diagnóstico)</li>
+</ol>
+<p><strong>La importancia crítica en salud pública y regulación</strong></p>
+<p>A diferencia de otras aplicaciones de ML (recomendación de películas, publicidad), los modelos médicos:</p>
+<ul>
+<li><strong>Afectan vidas humanas</strong>: Error puede resultar en muerte o daño permanente</li>
+<li><strong>Requieren aprobación regulatoria</strong>: FDA, EMA exigen validación exhaustiva para dispositivos médicos</li>
+<li><strong>Afectan equidad</strong>: Modelos sesgados pueden perpetuar disparidades en salud</li>
+<li><strong>Consumen recursos escasos</strong>: Implementar modelo incorrecto desperdicia presupuesto limitado de salud</li>
+<li><strong>Afectan confianza</strong>: Fallos erosionan confianza en medicina basada en datos</li>
+</ul>
+<p><strong>¿Qué significa “validación rigurosa” en medicina?</strong></p>
+<p>El estándar de oro incluye:</p>
+<ol type="1">
+<li><strong>Validación interna</strong>: Cross-validation en datos originales (mínimo aceptable)</li>
+<li><strong>Validación temporal</strong>: Entrenar en 2015-2018, validar en 2019-2020</li>
+<li><strong>Validación externa</strong>: Entrenar en Hospital A, validar en Hospitales B, C, D</li>
+<li><strong>Validación en poblaciones diversas</strong>: Verificar rendimiento en diferentes grupos étnicos, edades, sexos</li>
+<li><strong>Validación prospectiva</strong>: El estándar de oro - recolectar nuevos datos y evaluar</li>
+<li><strong>Ensayos clínicos randomizados</strong>: Para decisiones terapéuticas, demostrar que usar el modelo mejora outcomes vs práctica estándar</li>
+</ol>
+<p><strong>Frameworks internacionales para validación de modelos médicos</strong></p>
+<p>Existen guías reconocidas internacionalmente:</p>
+<ul>
+<li><strong>TRIPOD</strong> (Transparent Reporting of multivariable prediction models): Checklist de 22 ítems para reportar modelos de predicción</li>
+<li><strong>PROBAST</strong>: Herramienta para evaluar riesgo de sesgo en estudios de modelos predictivos</li>
+<li><strong>CONSORT-AI</strong>: Extensión de CONSORT para ensayos clínicos con intervenciones de inteligencia artificial</li>
+<li><strong>STARD-AI</strong>: Para estudios de precisión diagnóstica con AI</li>
+</ul>
+<p><strong>El costo de no validar adecuadamente</strong></p>
+<p>Más allá de daño a pacientes, hay consecuencias profesionales y legales:</p>
+<ul>
+<li><strong>Retractación de papers</strong>: Journals cada vez más exigen validación externa</li>
+<li><strong>Litigación</strong>: Hospitales demandados por implementar modelos no validados</li>
+<li><strong>Pérdida de credibilidad</strong>: El campo de ML médico sufre cuando modelos publicados no replican</li>
+<li><strong>Recursos desperdiciados</strong>: Tiempo y dinero invertido en implementar modelo que no funciona</li>
+</ul>
+<p><strong>Lo que aprenderemos</strong></p>
+<p>En esta sección veremos:</p>
+<ul>
+<li>Métodos de validación (train/test, cross-validation, validación externa)</li>
+<li>Métricas apropiadas para diferentes problemas clínicos</li>
+<li>Comparación estadística rigurosa entre modelos</li>
+<li>Curvas de aprendizaje para diagnosticar problemas</li>
+<li>Mejores prácticas para reportar resultados</li>
+</ul>
+<p>La validación no es el paso final aburrido después de la parte “interesante” de construir modelos. Es la diferencia entre ciencia reproducible que salva vidas y ejercicio académico que termina en el archivo.</p>
 <section id="fundamentos-teóricos-8" class="level2" data-number="10.1">
 <h2 data-number="10.1" class="anchored" data-anchor-id="fundamentos-teóricos-8"><span class="header-section-number">10.1</span> Fundamentos Teóricos</h2>
 <section id="generalización" class="level3" data-number="10.1.1">
@@ -3776,8 +4174,19 @@ Number of Fisher Scoring iterations: 25</code></pre>
 </section>
 <section id="comparación-de-modelos" class="level3" data-number="10.1.9">
 <h3 data-number="10.1.9" class="anchored" data-anchor-id="comparación-de-modelos"><span class="header-section-number">10.1.9</span> Comparación de Modelos</h3>
-<p><strong>Procedimiento</strong>: 1. Fijar estrategia de validación (mismo folds para todos) 2. Entrenar múltiples modelos 3. Recolectar métricas de cada fold 4. Comparar distribuciones de métricas</p>
-<p><strong>Pruebas estadísticas</strong>: - <strong>Paired t-test</strong>: Comparar 2 modelos en mismos folds - <strong>Friedman test</strong>: Comparar múltiples modelos - <strong>Post-hoc tests</strong>: Identifivar diferencias específicas</p>
+<p><strong>Procedimiento</strong>:</p>
+<ol type="1">
+<li>Fijar estrategia de validación (mismo folds para todos)</li>
+<li>Entrenar múltiples modelos</li>
+<li>Recolectar métricas de cada fold</li>
+<li>Comparar distribuciones de métricas</li>
+</ol>
+<p><strong>Pruebas estadísticas</strong>:</p>
+<ul>
+<li><strong>Paired t-test</strong>: Comparar 2 modelos en mismos folds</li>
+<li><strong>Friedman test</strong>: Comparar múltiples modelos</li>
+<li><strong>Post-hoc tests</strong>: Identifivar diferencias específicas</li>
+</ul>
 </section>
 </section>
 <section id="aplicación-comparación-exhaustiva-de-modelos" class="level2" data-number="10.2">
@@ -4328,8 +4737,274 @@ Prediction   Sano Enfermedad
 <pre><code>Especificidad: 0.5435 </code></pre>
 </div>
 </div>
-<section id="recomendaciones-para-validación-en-salud" class="level3" data-number="10.2.1">
-<h3 data-number="10.2.1" class="anchored" data-anchor-id="recomendaciones-para-validación-en-salud"><span class="header-section-number">10.2.1</span> Recomendaciones para Validación en Salud</h3>
+<section id="explicabilidad-del-modelo-por-qué-predice-así" class="level3" data-number="10.2.1">
+<h3 data-number="10.2.1" class="anchored" data-anchor-id="explicabilidad-del-modelo-por-qué-predice-así"><span class="header-section-number">10.2.1</span> Explicabilidad del Modelo: ¿Por Qué Predice Así?</h3>
+<p>En medicina, no basta con que un modelo sea preciso: <strong>debe ser explicable</strong>. Los clínicos necesitan entender:</p>
+<ol type="1">
+<li>¿Por qué el modelo predice que este paciente tiene alto riesgo?</li>
+<li>¿Qué variables son más importantes para la predicción?</li>
+<li>¿Cómo cambia la predicción si modificamos un factor de riesgo?</li>
+</ol>
+<p>La explicabilidad es crucial para:</p>
+<ul>
+<li><strong>Confianza clínica</strong>: Los médicos deben entender las recomendaciones</li>
+<li><strong>Cumplimiento regulatorio</strong>: FDA/EMA requieren transparencia en dispositivos médicos</li>
+<li><strong>Detección de sesgos</strong>: Identificar si el modelo usa características espurias</li>
+<li><strong>Educación del paciente</strong>: Explicar factores de riesgo modificables</li>
+</ul>
+<div class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb392"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb392-1"><a href="#cb392-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ===========================================================================</span></span>
+<span id="cb392-2"><a href="#cb392-2" aria-hidden="true" tabindex="-1"></a><span class="co"># EXPLICABILIDAD - Importancia de Variables</span></span>
+<span id="cb392-3"><a href="#cb392-3" aria-hidden="true" tabindex="-1"></a><span class="co"># ===========================================================================</span></span>
+<span id="cb392-4"><a href="#cb392-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"</span><span class="sc">\n</span><span class="st">=== IMPORTANCIA DE VARIABLES ===</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+=== IMPORTANCIA DE VARIABLES ===</code></pre>
+</div>
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb394"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb394-1"><a href="#cb394-1" aria-hidden="true" tabindex="-1"></a><span class="co"># La técnica varía según el tipo de modelo</span></span>
+<span id="cb394-2"><a href="#cb394-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (mejor_modelo_nombre <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Random Forest"</span>, <span class="st">"Gradient Boosting"</span>)) {</span>
+<span id="cb394-3"><a href="#cb394-3" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Para modelos basados en árboles: importancia intrínseca</span></span>
+<span id="cb394-4"><a href="#cb394-4" aria-hidden="true" tabindex="-1"></a>  importancia <span class="ot">&lt;-</span> <span class="fu">varImp</span>(modelo_final_best)</span>
+<span id="cb394-5"><a href="#cb394-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(importancia)</span>
+<span id="cb394-6"><a href="#cb394-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot</span>(importancia, <span class="at">main =</span> <span class="fu">paste</span>(<span class="st">"Importancia de Variables -"</span>, mejor_modelo_nombre),</span>
+<span id="cb394-7"><a href="#cb394-7" aria-hidden="true" tabindex="-1"></a>       <span class="at">top =</span> <span class="dv">10</span>)</span>
+<span id="cb394-8"><a href="#cb394-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb394-9"><a href="#cb394-9" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> <span class="cf">if</span> (mejor_modelo_nombre <span class="sc">==</span> <span class="st">"Regresión Logística"</span>) {</span>
+<span id="cb394-10"><a href="#cb394-10" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Para regresión logística: odds ratios</span></span>
+<span id="cb394-11"><a href="#cb394-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"</span><span class="sc">\n</span><span class="st">Odds Ratios e Intervalos de Confianza:</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb394-12"><a href="#cb394-12" aria-hidden="true" tabindex="-1"></a>  coefs <span class="ot">&lt;-</span> <span class="fu">coef</span>(modelo_final_best<span class="sc">$</span>finalModel)</span>
+<span id="cb394-13"><a href="#cb394-13" aria-hidden="true" tabindex="-1"></a>  or_df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb394-14"><a href="#cb394-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">Variable =</span> <span class="fu">names</span>(coefs)[<span class="sc">-</span><span class="dv">1</span>],  <span class="co"># Excluir intercepto</span></span>
+<span id="cb394-15"><a href="#cb394-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">OR =</span> <span class="fu">exp</span>(coefs[<span class="sc">-</span><span class="dv">1</span>]),</span>
+<span id="cb394-16"><a href="#cb394-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span></span>
+<span id="cb394-17"><a href="#cb394-17" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb394-18"><a href="#cb394-18" aria-hidden="true" tabindex="-1"></a>    <span class="fu">arrange</span>(<span class="fu">desc</span>(<span class="fu">abs</span>(OR <span class="sc">-</span> <span class="dv">1</span>)))</span>
+<span id="cb394-19"><a href="#cb394-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb394-20"><a href="#cb394-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(or_df)</span>
+<span id="cb394-21"><a href="#cb394-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb394-22"><a href="#cb394-22" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Visualización</span></span>
+<span id="cb394-23"><a href="#cb394-23" aria-hidden="true" tabindex="-1"></a>  or_df <span class="sc">|&gt;</span></span>
+<span id="cb394-24"><a href="#cb394-24" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">Variable =</span> <span class="fu">reorder</span>(Variable, OR)) <span class="sc">|&gt;</span></span>
+<span id="cb394-25"><a href="#cb394-25" aria-hidden="true" tabindex="-1"></a>    <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> OR, <span class="at">y =</span> Variable)) <span class="sc">+</span></span>
+<span id="cb394-26"><a href="#cb394-26" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb394-27"><a href="#cb394-27" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">1</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
+<span id="cb394-28"><a href="#cb394-28" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Odds Ratios - Regresión Logística"</span>,</span>
+<span id="cb394-29"><a href="#cb394-29" aria-hidden="true" tabindex="-1"></a>         <span class="at">x =</span> <span class="st">"Odds Ratio (OR)"</span>,</span>
+<span id="cb394-30"><a href="#cb394-30" aria-hidden="true" tabindex="-1"></a>         <span class="at">y =</span> <span class="st">"Variable"</span>) <span class="sc">+</span></span>
+<span id="cb394-31"><a href="#cb394-31" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme_minimal</span>()</span>
+<span id="cb394-32"><a href="#cb394-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb394-33"><a href="#cb394-33" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb394-34"><a href="#cb394-34" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Para otros modelos: importancia por permutación (model-agnostic)</span></span>
+<span id="cb394-35"><a href="#cb394-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"</span><span class="sc">\n</span><span class="st">Usando importancia por permutación (método agnóstico)...</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb394-36"><a href="#cb394-36" aria-hidden="true" tabindex="-1"></a>  importancia <span class="ot">&lt;-</span> <span class="fu">varImp</span>(modelo_final_best)</span>
+<span id="cb394-37"><a href="#cb394-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(importancia)</span>
+<span id="cb394-38"><a href="#cb394-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot</span>(importancia, <span class="at">main =</span> <span class="fu">paste</span>(<span class="st">"Importancia de Variables -"</span>, mejor_modelo_nombre),</span>
+<span id="cb394-39"><a href="#cb394-39" aria-hidden="true" tabindex="-1"></a>       <span class="at">top =</span> <span class="dv">10</span>)</span>
+<span id="cb394-40"><a href="#cb394-40" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Usando importancia por permutación (método agnóstico)...
+glm variable importance
+
+                       Overall
+angina_ejercicioSí      100.00
+fc_maxima                74.19
+tipo_dolorAsintomático   60.33
+colesterol               45.66
+presion_repos            39.47
+edad                     35.83
+glucosaNormal            33.42
+depresion_st             13.95
+sexoM                    13.91
+tipo_dolorAtípico         5.32
+tipo_dolorNo_angina       0.00</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="ejemplos_aprendizaje_automatico_files/figure-html/explicabilidad-modelo-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb396"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb396-1"><a href="#cb396-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ===========================================================================</span></span>
+<span id="cb396-2"><a href="#cb396-2" aria-hidden="true" tabindex="-1"></a><span class="co"># EXPLICACIÓN A NIVEL DE INSTANCIA - Ejemplo de Paciente</span></span>
+<span id="cb396-3"><a href="#cb396-3" aria-hidden="true" tabindex="-1"></a><span class="co"># ===========================================================================</span></span>
+<span id="cb396-4"><a href="#cb396-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"</span><span class="sc">\n</span><span class="st">=== EXPLICACIÓN PARA UN PACIENTE ESPECÍFICO ===</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+=== EXPLICACIÓN PARA UN PACIENTE ESPECÍFICO ===</code></pre>
+</div>
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb398"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb398-1"><a href="#cb398-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Seleccionar un paciente de alto riesgo del conjunto de test</span></span>
+<span id="cb398-2"><a href="#cb398-2" aria-hidden="true" tabindex="-1"></a>idx_alto_riesgo <span class="ot">&lt;-</span> <span class="fu">which.max</span>(<span class="fu">predict</span>(modelo_final_best, <span class="at">newdata =</span> test_final, <span class="at">type =</span> <span class="st">"prob"</span>)[,<span class="dv">2</span>])</span>
+<span id="cb398-3"><a href="#cb398-3" aria-hidden="true" tabindex="-1"></a>paciente_ejemplo <span class="ot">&lt;-</span> test_final[idx_alto_riesgo, ]</span>
+<span id="cb398-4"><a href="#cb398-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb398-5"><a href="#cb398-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"</span><span class="sc">\n</span><span class="st">Paciente seleccionado (alto riesgo predicho):</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Paciente seleccionado (alto riesgo predicho):</code></pre>
+</div>
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb400"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb400-1"><a href="#cb400-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(paciente_ejemplo)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>    edad sexo   tipo_dolor presion_repos colesterol glucosa fc_maxima
+280   53    M Asintomático           110        276 Elevada       149
+    angina_ejercicio depresion_st enfermedad
+280               Sí            0 Enfermedad</code></pre>
+</div>
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb402"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb402-1"><a href="#cb402-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Predicción para este paciente</span></span>
+<span id="cb402-2"><a href="#cb402-2" aria-hidden="true" tabindex="-1"></a>pred_paciente <span class="ot">&lt;-</span> <span class="fu">predict</span>(modelo_final_best, <span class="at">newdata =</span> paciente_ejemplo, <span class="at">type =</span> <span class="st">"prob"</span>)</span>
+<span id="cb402-3"><a href="#cb402-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"</span><span class="sc">\n</span><span class="st">Probabilidad de enfermedad cardíaca:"</span>, <span class="fu">round</span>(pred_paciente[,<span class="dv">2</span>], <span class="dv">3</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Probabilidad de enfermedad cardíaca: 0.918 </code></pre>
+</div>
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb404"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb404-1"><a href="#cb404-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Diagnóstico real:"</span>, <span class="fu">as.character</span>(paciente_ejemplo<span class="sc">$</span>enfermedad), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Diagnóstico real: Enfermedad </code></pre>
+</div>
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb406"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb406-1"><a href="#cb406-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Análisis de sensibilidad simple: ¿Qué pasa si cambiamos una variable?</span></span>
+<span id="cb406-2"><a href="#cb406-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"</span><span class="sc">\n</span><span class="st">=== ANÁLISIS DE SENSIBILIDAD ===</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+=== ANÁLISIS DE SENSIBILIDAD ===</code></pre>
+</div>
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb408"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb408-1"><a href="#cb408-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"¿Cómo cambiaría la predicción si modificamos factores de riesgo?</span><span class="sc">\n\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>¿Cómo cambiaría la predicción si modificamos factores de riesgo?</code></pre>
+</div>
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb410"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb410-1"><a href="#cb410-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Ejemplo: Reducir colesterol</span></span>
+<span id="cb410-2"><a href="#cb410-2" aria-hidden="true" tabindex="-1"></a>paciente_modificado <span class="ot">&lt;-</span> paciente_ejemplo</span>
+<span id="cb410-3"><a href="#cb410-3" aria-hidden="true" tabindex="-1"></a>paciente_modificado<span class="sc">$</span>colesterol <span class="ot">&lt;-</span> paciente_modificado<span class="sc">$</span>colesterol <span class="sc">*</span> <span class="fl">0.8</span>  <span class="co"># Reducir 20%</span></span>
+<span id="cb410-4"><a href="#cb410-4" aria-hidden="true" tabindex="-1"></a>pred_modificado <span class="ot">&lt;-</span> <span class="fu">predict</span>(modelo_final_best, <span class="at">newdata =</span> paciente_modificado, <span class="at">type =</span> <span class="st">"prob"</span>)</span>
+<span id="cb410-5"><a href="#cb410-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb410-6"><a href="#cb410-6" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Escenario 1: Reducir colesterol 20%</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Escenario 1: Reducir colesterol 20%</code></pre>
+</div>
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb412"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb412-1"><a href="#cb412-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"  Probabilidad original:"</span>, <span class="fu">round</span>(pred_paciente[,<span class="dv">2</span>], <span class="dv">3</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>  Probabilidad original: 0.918 </code></pre>
+</div>
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb414"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb414-1"><a href="#cb414-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"  Nueva probabilidad:"</span>, <span class="fu">round</span>(pred_modificado[,<span class="dv">2</span>], <span class="dv">3</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>  Nueva probabilidad: 0.892 </code></pre>
+</div>
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb416"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb416-1"><a href="#cb416-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"  Cambio:"</span>, <span class="fu">round</span>((pred_modificado[,<span class="dv">2</span>] <span class="sc">-</span> pred_paciente[,<span class="dv">2</span>]) <span class="sc">*</span> <span class="dv">100</span>, <span class="dv">1</span>), <span class="st">"puntos porcentuales</span><span class="sc">\n\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>  Cambio: -2.6 puntos porcentuales</code></pre>
+</div>
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb418"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb418-1"><a href="#cb418-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Ejemplo: Aumentar ejercicio (reducir frecuencia cardíaca máxima)</span></span>
+<span id="cb418-2"><a href="#cb418-2" aria-hidden="true" tabindex="-1"></a>paciente_modificado2 <span class="ot">&lt;-</span> paciente_ejemplo</span>
+<span id="cb418-3"><a href="#cb418-3" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="st">"fc_maxima"</span> <span class="sc">%in%</span> <span class="fu">names</span>(paciente_ejemplo)) {</span>
+<span id="cb418-4"><a href="#cb418-4" aria-hidden="true" tabindex="-1"></a>  paciente_modificado2<span class="sc">$</span>fc_maxima <span class="ot">&lt;-</span> paciente_modificado2<span class="sc">$</span>fc_maxima <span class="sc">+</span> <span class="dv">20</span>  <span class="co"># Mejor condición física</span></span>
+<span id="cb418-5"><a href="#cb418-5" aria-hidden="true" tabindex="-1"></a>  pred_modificado2 <span class="ot">&lt;-</span> <span class="fu">predict</span>(modelo_final_best, <span class="at">newdata =</span> paciente_modificado2, <span class="at">type =</span> <span class="st">"prob"</span>)</span>
+<span id="cb418-6"><a href="#cb418-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb418-7"><a href="#cb418-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"Escenario 2: Mejorar condición física (FC máxima +20)</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb418-8"><a href="#cb418-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"  Probabilidad original:"</span>, <span class="fu">round</span>(pred_paciente[,<span class="dv">2</span>], <span class="dv">3</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb418-9"><a href="#cb418-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"  Nueva probabilidad:"</span>, <span class="fu">round</span>(pred_modificado2[,<span class="dv">2</span>], <span class="dv">3</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb418-10"><a href="#cb418-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"  Cambio:"</span>, <span class="fu">round</span>((pred_modificado2[,<span class="dv">2</span>] <span class="sc">-</span> pred_paciente[,<span class="dv">2</span>]) <span class="sc">*</span> <span class="dv">100</span>, <span class="dv">1</span>), <span class="st">"puntos porcentuales</span><span class="sc">\n\n</span><span class="st">"</span>)</span>
+<span id="cb418-11"><a href="#cb418-11" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Escenario 2: Mejorar condición física (FC máxima +20)
+  Probabilidad original: 0.918 
+  Nueva probabilidad: 0.883 
+  Cambio: -3.5 puntos porcentuales</code></pre>
+</div>
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb420"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb420-1"><a href="#cb420-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Interpretación clínica:</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Interpretación clínica:</code></pre>
+</div>
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb422"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb422-1"><a href="#cb422-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Estos análisis muestran qué factores de riesgo modificables</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Estos análisis muestran qué factores de riesgo modificables</code></pre>
+</div>
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb424"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb424-1"><a href="#cb424-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"tendrían mayor impacto en reducir el riesgo del paciente.</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>tendrían mayor impacto en reducir el riesgo del paciente.</code></pre>
+</div>
+</div>
+<p><strong>Técnicas avanzadas de explicabilidad</strong> (requieren paquetes adicionales):</p>
+<ul>
+<li><p><strong>SHAP (SHapley Additive exPlanations)</strong>: Valores de Shapley para cada predicción</p>
+<ul>
+<li>Paquete: <code>shapr</code>, <code>fastshap</code></li>
+<li>Ventaja: Matemáticamente riguroso, basado en teoría de juegos</li>
+</ul></li>
+<li><p><strong>LIME (Local Interpretable Model-agnostic Explanations)</strong>: Aproximación local lineal</p>
+<ul>
+<li>Paquete: <code>lime</code></li>
+<li>Ventaja: Funciona con cualquier modelo (black-box)</li>
+</ul></li>
+<li><p><strong>Partial Dependence Plots (PDP)</strong>: Efecto marginal de cada variable</p>
+<ul>
+<li>Paquete: <code>pdp</code>, <code>iml</code></li>
+<li>Ventaja: Muestra relaciones no lineales</li>
+</ul></li>
+<li><p><strong>ICE Plots (Individual Conditional Expectation)</strong>: PDP a nivel individual</p>
+<ul>
+<li>Ventaja: Revela heterogeneidad en efectos</li>
+</ul></li>
+</ul>
+<p><strong>Consideraciones en salud</strong>:</p>
+<ul>
+<li>La explicabilidad NO es opcional en medicina</li>
+<li>Reguladores (FDA, EMA) cada vez exigen más transparencia</li>
+<li>La directiva EU AI Act clasifica aplicaciones médicas como “alto riesgo”</li>
+<li>GDPR requiere “derecho a la explicación” en decisiones automatizadas</li>
+</ul>
+</section>
+<section id="recomendaciones-para-validación-en-salud" class="level3" data-number="10.2.2">
+<h3 data-number="10.2.2" class="anchored" data-anchor-id="recomendaciones-para-validación-en-salud"><span class="header-section-number">10.2.2</span> Recomendaciones para Validación en Salud</h3>
 <ol type="1">
 <li><strong>Usar estratificación</strong>: Mantener proporción de casos/controles</li>
 <li><strong>Repeated CV</strong>: Reducir varianza de estimación</li>
@@ -4338,6 +5013,8 @@ Prediction   Sano Enfermedad
 <li><strong>Reportar intervalos de confianza</strong>: No solo medias</li>
 <li><strong>Considerar costo de errores</strong>: FP vs FN tienen consecuencias diferentes</li>
 </ol>
+<p>Con estas herramientas de validación robusta, ahora tenemos el arsenal completo para desarrollar, evaluar y comparar modelos de machine learning en medicina. La siguiente sección sintetiza todo lo aprendido en un marco integrado de mejores prácticas.</p>
+<hr>
 </section>
 </section>
 </section>
@@ -4578,19 +5255,6 @@ Prediction   Sano Enfermedad
 </tbody>
 </table>
 <p>★ = Muy bajo, ★★★★★ = Muy alto</p>
-</section>
-<section id="próximos-pasos" class="level2" data-number="11.5">
-<h2 data-number="11.5" class="anchored" data-anchor-id="próximos-pasos"><span class="header-section-number">11.5</span> Próximos Pasos</h2>
-<p>Para profundizar:</p>
-<ol type="1">
-<li><strong>Deep Learning</strong>: Redes neuronales para imágenes médicas</li>
-<li><strong>Análisis de supervivencia</strong>: Cox, Random Survival Forests</li>
-<li><strong>Series temporales</strong>: Señales ECG, EEG</li>
-<li><strong>NLP médico</strong>: Análisis de notas clínicas</li>
-<li><strong>Causal inference</strong>: Estimación de efectos causales</li>
-<li><strong>Federated learning</strong>: Colaboración multi-céntrica</li>
-<li><strong>Active learning</strong>: Etiquetado inteligente</li>
-</ol>
 <hr>
 <p><strong>Fecha de creación</strong>: 2025-10-15</p>
 <p><strong>Versiones</strong>: - R: R version 4.4.3 (2025-02-28 ucrt) - caret: 7.0.1 - randomForest: 4.7.1.2</p>

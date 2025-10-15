@@ -32,17 +32,19 @@ El aprendizaje automático es un campo de la inteligencia artificial que estudia
 
 **Definición de Tom Mitchell (1997)**: Un programa aprende de la experiencia E respecto a una tarea T medida por el desempeño P, si su desempeño en T, medido por P, mejora con la experiencia E.
 
-Vamos a verla con un ejemplo práctico:
+Vamos a verla con un ejemplo médico práctico:
 
-Imagina un programa diseñado para detectar si un correo electrónico es spam.
+Imagina un programa diseñado para detectar si una radiografía de tórax muestra signos de neumonía.
 
-- Tarea (T): Clasificar correos electrónicos como "spam" o "no spam".
+- **Tarea (T)**: Clasificar radiografías de tórax como "neumonía presente" o "neumonía ausente".
 
-- Experiencia (E): Un conjunto de miles de correos electrónicos previamente etiquetados por humanos (por ejemplo, tú marcando un correo como spam).
+- **Experiencia (E)**: Un conjunto de miles de radiografías previamente evaluadas y etiquetadas por radiólogos expertos, indicando la presencia o ausencia de neumonía en cada imagen.
 
-- Desempeño (P): El porcentaje de correos que el programa clasifica correctamente.
+- **Desempeño (P)**: El porcentaje de radiografías que el programa clasifica correctamente, comparado con el diagnóstico del especialista.
 
-Según la definición de Mitchell, el programa "aprende" si al procesar más y más correos etiquetados (la experiencia E), su capacidad para clasificar correctamente nuevos correos (el desempeño P en la tarea T) aumenta.
+Según la definición de Mitchell, el programa "aprende" si al procesar más y más radiografías etiquetadas por expertos (la experiencia E), su capacidad para clasificar correctamente nuevas radiografías nunca vistas (el desempeño P en la tarea T) aumenta progresivamente.
+
+**Ejemplo real**: El algoritmo CheXNet (Stanford, 2017) fue entrenado con más de 100,000 radiografías de tórax y alcanzó un rendimiento comparable al de radiólogos certificados en la detección de 14 enfermedades torácicas diferentes, mejorando continuamente conforme se incrementaba el tamaño del conjunto de entrenamiento.
 
 ## Tipos de Aprendizaje
 
@@ -171,6 +173,20 @@ cat("\n¡Todo listo para comenzar! 🚀\n\n")
 ```
 
 # Regresión Lineal
+
+La regresión lineal es uno de los métodos estadísticos más utilizados en ciencias de la salud y constituye la base fundamental para entender técnicas más avanzadas de aprendizaje automático. Aunque pueda parecer simple, su aplicabilidad en medicina es extraordinaria: desde predecir la progresión de enfermedades crónicas hasta estimar dosis óptimas de medicamentos.
+
+En la práctica clínica diaria, los profesionales de la salud constantemente buscan entender relaciones entre variables. ¿Cómo afecta la edad a la presión arterial? ¿Qué factores predicen mejor el nivel de glucosa en ayunas? ¿Cuál es la relación entre el índice de masa corporal y el colesterol? La regresión lineal nos permite cuantificar estas relaciones y hacer predicciones basadas en evidencia.
+
+**Casos de uso comunes en salud**:
+
+- **Cardiología**: Predicción de presión arterial basada en edad, peso y factores de riesgo
+- **Endocrinología**: Estimación de niveles de HbA1c según glucosa y otros biomarcadores
+- **Farmacología**: Modelado de relaciones dosis-respuesta
+- **Epidemiología**: Cuantificación de efectos de exposiciones ambientales en biomarcadores
+- **Pediatría**: Curvas de crecimiento y desarrollo infantil
+
+La regresión lineal también forma la base conceptual para entender otros métodos como la regresión logística (que veremos a continuación), los modelos de efectos mixtos, y el análisis de supervivencia. Dominar sus principios es esencial para cualquier profesional que trabaje con datos de salud.
 
 ## Fundamentos Teóricos
 
@@ -303,7 +319,35 @@ cat("IC 95% predicción: [", round(prediccion[2], 1), ",", round(prediccion[3], 
 
 Los coeficientes de regresión tienen **interpretación causal** solo bajo supuestos fuertes (ausencia de confusores). Generalmente indican **asociación ajustada**.
 
+---
+
 # Regresión Logística
+
+Mientras que la regresión lineal nos permitió predecir variables continuas como la presión arterial, ahora nos enfrentamos a una pregunta aún más común en medicina: ¿cómo predecir resultados binarios? ¿Desarrollará el paciente diabetes? ¿Sobrevivirá a una cirugía? ¿Responderá al tratamiento? Estas preguntas de "sí o no" son fundamentales en la práctica clínica y la regresión logística es la herramienta estadística más utilizada para responderlas.
+
+La regresión logística es el método de elección para desarrollar **modelos de predicción de riesgo**, que son ubicuos en medicina moderna. Desde las calculadoras de riesgo cardiovascular que usan los cardiólogos, hasta los sistemas de triaje en urgencias, pasando por los modelos de estratificación oncológica, la regresión logística está en el corazón de la toma de decisiones clínicas basada en evidencia.
+
+**¿Por qué es tan importante en salud?**
+
+La medicina moderna se basa cada vez más en la **medicina de precisión** y la **estratificación de riesgo**. No todos los pacientes se benefician igual de cada intervención. Identificar quién está en mayor riesgo permite:
+
+- **Optimizar recursos limitados**: Enfocar intervenciones costosas en quienes más se benefician
+- **Prevención dirigida**: Identificar pacientes para screening o profilaxis
+- **Medicina personalizada**: Adaptar tratamientos según perfil de riesgo individual
+- **Consentimiento informado**: Comunicar riesgos cuantitativos a pacientes
+
+**Aplicaciones clínicas reales**:
+
+- **Cardiología**: Framingham Risk Score, GRACE Score para síndrome coronario agudo
+- **Oncología**: Predicción de metástasis, respuesta a quimioterapia
+- **Cuidados intensivos**: APACHE II, SOFA scores para mortalidad en UCI
+- **Obstetricia**: Predicción de parto prematuro, preeclampsia
+- **Infectología**: Predicción de sepsis, resistencia antibiótica
+- **Endocrinología**: Predicción de diabetes tipo 2 (Finnish Diabetes Risk Score)
+
+Lo que hace especialmente valiosa a la regresión logística es que no solo clasifica (sano/enfermo), sino que proporciona **probabilidades calibradas**. Un médico puede decir "su riesgo de evento cardiovascular a 10 años es del 15%" en lugar de solo "está en riesgo", lo cual es mucho más útil para la toma de decisiones compartida con el paciente.
+
+Además, a diferencia de métodos más complejos de "caja negra", la regresión logística es **interpretable**: podemos entender exactamente cómo cada factor contribuye al riesgo, lo cual es crucial para la aceptación clínica y regulatoria.
 
 ## Fundamentos Teóricos
 
@@ -336,13 +380,68 @@ No existe solución cerrada; se usa optimización numérica (Newton-Raphson, IRL
 
 ### Evaluación del Modelo
 
-- **Curva ROC**: Sensibilidad vs (1-Especificidad)
+#### Matriz de Confusión: La Base de la Evaluación Clínica
+
+La **matriz de confusión** es la herramienta fundamental para evaluar modelos de clasificación en medicina. Muestra cómo se distribuyen las predicciones del modelo comparadas con la realidad:
+
+|                        | **Condición Real: Positivo** | **Condición Real: Negativo** |
+|------------------------|------------------------------|------------------------------|
+| **Predicción: Positivo** | Verdaderos Positivos (VP)    | Falsos Positivos (FP)        |
+| **Predicción: Negativo** | Falsos Negativos (FN)        | Verdaderos Negativos (VN)    |
+
+**Interpretación clínica**:
+
+- **VP (True Positives)**: Enfermos correctamente identificados
+- **VN (True Negatives)**: Sanos correctamente identificados
+- **FP (False Positives)**: Sanos incorrectamente clasificados como enfermos (error tipo I)
+- **FN (False Negatives)**: Enfermos incorrectamente clasificados como sanos (error tipo II)
+
+**Métricas derivadas**:
+
+$$\text{Sensibilidad (Recall)} = \frac{VP}{VP + FN}$$
+
+Proporción de enfermos correctamente identificados. En medicina: **capacidad de detectar la enfermedad cuando está presente**.
+
+$$\text{Especificidad} = \frac{VN}{VN + FP}$$
+
+Proporción de sanos correctamente identificados. En medicina: **capacidad de descartar la enfermedad cuando está ausente**.
+
+$$\text{VPP (Valor Predictivo Positivo, Precisión)} = \frac{VP}{VP + FP}$$
+
+Probabilidad de estar enfermo dado un resultado positivo. **¿Qué tan confiable es un resultado positivo?**
+
+$$\text{VPN (Valor Predictivo Negativo)} = \frac{VN}{VN + FN}$$
+
+Probabilidad de estar sano dado un resultado negativo. **¿Qué tan confiable es un resultado negativo?**
+
+$$\text{Accuracy (Exactitud)} = \frac{VP + VN}{VP + FP + FN + VN}$$
+
+Proporción total de clasificaciones correctas. **Cuidado**: Puede ser engañoso con clases desbalanceadas.
+
+**Trade-offs clínicos importantes**:
+
+- **Screening/detección temprana** (cáncer, VIH): Priorizar **alta sensibilidad** (minimizar FN). Es preferible un falso positivo que se descarte con pruebas adicionales, a que un paciente enfermo pase desapercibido.
+
+- **Pruebas confirmatorias** (biopsia, cirugía): Priorizar **alta especificidad** (minimizar FP). Evitar procedimientos invasivos innecesarios en pacientes sanos.
+
+- **Enfermedades raras** (prevalencia baja): Incluso con alta sensibilidad y especificidad, el VPP puede ser bajo (paradoja de las pruebas diagnósticas). Los VPP y VPN dependen de la prevalencia.
+
+#### Curva ROC y AUC
+
+- **Curva ROC**: Gráfico de Sensibilidad vs (1-Especificidad) para diferentes umbrales de clasificación
 - **AUC**: Área bajo la curva ROC $(0.5 \leq AUC \leq 1)$
-  - $AUC = 0.5$: Clasificador aleatorio
+  - $AUC = 0.5$: Clasificador aleatorio (no mejor que tirar una moneda)
   - $AUC = 1.0$: Clasificador perfecto
   - $AUC > 0.7$: Aceptable en contextos clínicos
-- **Matriz de confusión**: Sensibilidad, Especificidad, VPP, VPN
-- **Prueba de Hosmer-Lemeshow**: Bondad de ajuste
+  - $AUC > 0.8$: Bueno
+  - $AUC > 0.9$: Excelente
+
+La curva ROC permite visualizar el trade-off entre sensibilidad y especificidad, y elegir el punto de corte óptimo según las prioridades clínicas.
+
+#### Otras Métricas
+
+- **Prueba de Hosmer-Lemeshow**: Bondad de ajuste (calibración del modelo)
+- **Brier Score**: Error cuadrático medio de las probabilidades predichas
 
 ## Aplicación: Predicción de Diabetes
 
@@ -448,7 +547,38 @@ En contextos de screening:
 
 El umbral óptimo depende del **contexto clínico** y las consecuencias relativas de falsos positivos vs falsos negativos.
 
+---
+
 # Árboles de Decisión
+
+Imaginemos a un médico experimentado evaluando a un paciente con dolor torácico en urgencias. Su proceso mental podría ser algo así: "¿El dolor es opresivo? Si sí, ¿se irradia al brazo? Si sí, ¿el ECG muestra cambios? Si sí, entonces sospecha de infarto..." Este proceso de decisión secuencial, basado en reglas if-then, es exactamente lo que modelan los árboles de decisión.
+
+Mientras que la regresión logística nos dio probabilidades y coeficientes, los árboles de decisión nos ofrecen algo igualmente valioso en medicina: **reglas de decisión explícitas y fáciles de seguir**. Esto los hace especialmente útiles para crear protocolos clínicos, algoritmos de triaje y sistemas de apoyo a la decisión que pueden ser implementados incluso sin computadoras.
+
+**¿Por qué son importantes en la práctica clínica?**
+
+Los árboles de decisión capturan la forma natural en que los clínicos piensan. Un residente en formación aprende mediante algoritmos: "Si la temperatura es mayor a 38°C Y hay leucocitosis, entonces sospecha infección". Los árboles de decisión formalizan este tipo de razonamiento clínico, pero basándose en datos reales en lugar de solo experiencia anecdótica.
+
+**Ventajas únicas en medicina**:
+
+- **Interpretabilidad total**: Cualquier decisión puede trazarse paso a paso
+- **No requieren normalización**: Trabajan directamente con las unidades clínicas originales
+- **Manejan variables mixtas**: Combinan fácilmente datos categóricos (sexo, tipo de dolor) y numéricos (edad, presión arterial)
+- **Capturan interacciones automáticamente**: Pueden descubrir que un biomarcador es importante solo en cierto grupo de edad
+- **Identifican umbrales clínicos**: Encuentran puntos de corte óptimos (ej: "glucosa > 126 mg/dL")
+
+**Aplicaciones clínicas reales**:
+
+- **Urgencias**: Sistemas de triaje automático (Emergency Severity Index)
+- **Oncología**: Clasificación de tumores según características histológicas
+- **Cardiología**: Algoritmos de decisión para cateterismo cardíaco
+- **Radiología**: Protocolos de interpretación de imágenes
+- **Pediatría**: Guías de manejo de fiebre en lactantes (Rochester Criteria)
+- **Medicina de familia**: Decisión de referir o manejar ambulatoriamente
+
+Un ejemplo icónico es el **Ottawa Ankle Rules**: un árbol de decisión simple que determina si un paciente con trauma de tobillo necesita radiografía. Este algoritmo, basado en solo 5 preguntas, ha reducido radiografías innecesarias en 30-40% sin perder ninguna fractura significativa, ahorrando millones en costos de salud.
+
+Sin embargo, como veremos, los árboles individuales tienen una limitación importante: tienden a "sobre-memorizar" los datos de entrenamiento (sobreajuste), lo cual nos llevará más adelante a métodos ensemble como Random Forest que superan esta limitación manteniendo las ventajas.
 
 ## Fundamentos Teóricos
 
@@ -647,7 +777,45 @@ Los árboles proporcionan **reglas de decisión explícitas** que los clínicos 
 - Identificar subgrupos de pacientes
 - Educación médica (fáciles de explicar)
 
+---
+
 # Random Forest
+
+Acabamos de ver que los árboles de decisión individuales son interpretables pero propensos al sobreajuste. ¿Qué pasaría si en lugar de confiar en la opinión de un solo médico, consultáramos a cientos de especialistas y tomáramos una decisión por consenso? Esta es precisamente la idea detrás de Random Forest: combinar muchos árboles de decisión imperfectos para crear un predictor robusto y preciso.
+
+Esta filosofía refleja un principio fundamental de la medicina basada en evidencia: **las decisiones importantes se toman mejor consultando múltiples fuentes de información**. Así como una junta médica combina las opiniones de varios especialistas, Random Forest combina las predicciones de muchos árboles para llegar a un diagnóstico más confiable.
+
+**De árboles individuales a bosques: una analogía clínica**
+
+Imagina que tienes un caso complejo de cáncer. ¿Confiarías en la opinión de un solo oncólogo o preferirías una junta de tumores donde 20 especialistas revisan el caso? Probablemente la segunda opción. Random Forest aplica este mismo principio: en lugar de un árbol que podría estar sesgado por peculiaridades de los datos de entrenamiento, consulta a cientos de árboles, cada uno entrenado con una perspectiva ligeramente diferente de los datos.
+
+**¿Por qué Random Forest revolucionó la medicina predictiva?**
+
+Desde su introducción en 2001 por Leo Breiman, Random Forest se ha convertido en uno de los algoritmos más utilizados en investigación médica. Su éxito se debe a una combinación única de características:
+
+- **Precisión superior**: Consistentemente supera a métodos más simples en predicción
+- **Manejo de complejidad**: Captura relaciones no lineales e interacciones complejas entre variables
+- **Robusto**: Menos sensible a outliers y datos ruidosos que otros métodos
+- **Estimación honesta de error**: El error Out-of-Bag proporciona validación sin necesidad de conjunto de prueba separado
+- **Importancia de variables**: Identifica qué biomarcadores o factores son más relevantes para la predicción
+- **Versátil**: Funciona bien en una amplia variedad de problemas médicos
+
+**Aplicaciones clínicas donde Random Forest destaca**:
+
+- **Oncología de precisión**: Predicción de respuesta a inmunoterapia basada en perfiles genómicos
+- **Medicina de urgencias**: Predicción de mortalidad a 30 días en sepsis
+- **Cardiología**: Estratificación de riesgo de insuficiencia cardíaca con múltiples biomarcadores
+- **Diagnóstico por imágenes**: Clasificación de lesiones en dermatología, radiología
+- **Farmacogenómica**: Predicción de reacciones adversas a medicamentos
+- **Salud pública**: Modelos de predicción de brotes epidémicos
+
+**Un caso de éxito real**: En 2018, investigadores usaron Random Forest para predecir mortalidad en pacientes con insuficiencia cardíaca usando datos del registro MIMIC-III. El modelo superó significativamente a los scores tradicionales (APACHE, SOFA), identificando combinaciones de variables que los clínicos no habían considerado previamente. Esto llevó a nueva investigación sobre biomarcadores emergentes.
+
+**El trade-off interpretabilidad-precisión**
+
+Random Forest representa un punto intermedio en el espectro interpretabilidad vs precisión. No es tan interpretable como un árbol único o regresión logística, pero es mucho más preciso. Sin embargo, no es una total "caja negra": podemos extraer información valiosa sobre qué variables importan más, cómo interactúan, y qué pacientes son similares (mediante la matriz de proximidad).
+
+En medicina, este trade-off es crucial. Para decisiones de vida o muerte, podríamos preferir modelos más interpretables. Para screening inicial o predicción de riesgo donde un humano revisa los resultados, la mayor precisión de Random Forest puede salvar vidas identificando casos que métodos más simples perderían.
 
 ## Fundamentos Teóricos
 
@@ -850,7 +1018,58 @@ En aplicaciones médicas:
 - **Validación externa**: Crucial para generalización
 - **Estabilidad**: Reportar intervalos de confianza
 
+---
+
 # Support Vector Machines (SVM)
+
+Nos adentramos ahora en uno de los algoritmos más elegantes matemáticamente y poderosos en situaciones específicas: las Máquinas de Vectores de Soporte (SVM). Mientras que Random Forest destaca por su robustez general, SVM brilla especialmente en un escenario cada vez más común en medicina moderna: **datos de alta dimensionalidad con pocas muestras**.
+
+**El problema de la alta dimensionalidad en medicina**
+
+La revolución genómica y proteómica ha traído un desafío particular: tenemos pacientes caracterizados por miles o incluso millones de variables (genes, proteínas, metabolitos, voxeles en imágenes), pero relativamente pocas muestras. Por ejemplo:
+
+- **Genómica**: 20,000+ genes medidos en 100 pacientes con cáncer raro
+- **Proteómica**: 1,000+ proteínas en suero de 50 pacientes con enfermedad autoinmune
+- **Metabolómica**: 500+ metabolitos en 80 pacientes con errores innatos del metabolismo
+- **Radiología**: Millones de píxeles en imágenes de 200 pacientes con tumores cerebrales
+
+En estos escenarios, muchos algoritmos fallan: Random Forest puede sobreajustar, regresión logística no puede estimarse (más variables que observaciones). **SVM fue diseñado precisamente para este tipo de problemas**.
+
+**¿Por qué SVM es especial en genómica y medicina de precisión?**
+
+SVM tiene una propiedad matemática única: su complejidad depende principalmente del número de "vectores de soporte" (puntos más informativos) en lugar del número total de variables. Esto significa que puede manejar 10,000 genes medidos en 100 pacientes sin colapsar, siempre que exista un patrón de separación.
+
+**Aplicaciones destacadas en medicina de alta dimensionalidad**:
+
+- **Oncogenómica**: Clasificación de subtipos moleculares de cáncer de mama usando perfiles de expresión génica (Perou et al., Nature 2000 - estudio seminal)
+- **Diagnóstico por imagen**: Clasificación de Alzheimer vs demencia frontotemporal usando neuroimagen estructural
+- **Proteómica clínica**: Identificación de biomarcadores en suero para cáncer de ovario
+- **Farmacogenómica**: Predicción de respuesta a quimioterapia basada en mutaciones genéticas
+- **Diagnóstico histopatológico**: Clasificación de tejidos cancerosos vs normales usando datos de microarreglos
+- **Metabolómica**: Diagnóstico de errores congénitos del metabolismo mediante espectroscopía de masas
+
+**Un caso revolucionario**: En 2002, Ramaswamy et al. publicaron en Nature Medicine un clasificador SVM que predecía el sitio de origen de metástasis de cáncer usando expresión génica. Esto fue revolucionario porque frecuentemente se encuentran metástasis sin conocer el tumor primario, y SVM pudo identificar el origen con >85% de precisión basándose solo en perfil genómico, guiando tratamientos específicos.
+
+**¿Cuándo usar SVM vs otros métodos?**
+
+**Preferir SVM cuando**:
+
+- p >> n (muchas más variables que observaciones)
+- Se sospecha que existe un hiperplano de separación clara
+- Los datos pueden beneficiarse de kernels no lineales
+- Se dispone de recursos computacionales para optimización
+- La interpretabilidad individual de variables es secundaria
+
+**Preferir otros métodos cuando**:
+
+- n >> p (muchas observaciones, pocas variables): Regresión logística, Random Forest
+- Se requiere interpretabilidad extrema: Árboles de decisión
+- Se tienen recursos computacionales limitados: KNN, regresión logística
+- Los datos son ruidosos con muchos outliers: Random Forest
+
+**El desafío de la interpretabilidad**
+
+SVM es menos interpretable que regresión logística o árboles. No obtenemos "coeficientes" fáciles de explicar. Sin embargo, en medicina de precisión basada en perfiles moleculares, frecuentemente lo que importa es la **predicción precisa** (¿responderá a este tratamiento?) más que entender exactamente cómo cada uno de 10,000 genes contribuye. Para interpretabilidad post-hoc, se pueden combinar con métodos como análisis de características discriminantes o SHAP values.
 
 ## Fundamentos Teóricos
 
@@ -1057,7 +1276,63 @@ SVM es especialmente útil en:
 - **Proteómica**: Identificación de biomarcadores
 - **Datos de alta dimensión**: Donde p >> n
 
+---
+
 # K-Nearest Neighbors (KNN)
+
+Después de explorar métodos sofisticados como SVM y Random Forest, regresamos a uno de los algoritmos más intuitivos y antiguos del aprendizaje automático: K-Nearest Neighbors (KNN). Su simplicidad conceptual lo hace ideal para entender el aprendizaje automático, pero no lo subestimes: sigue siendo útil en aplicaciones médicas específicas.
+
+**La intuición clínica detrás de KNN**
+
+KNN opera bajo un principio que los médicos usan constantemente: **"pacientes similares tienden a tener resultados similares"**. Cuando un médico ve un caso nuevo, mentalmente lo compara con casos previos: "Este paciente me recuerda a tres casos de neumonía bacteriana que tuve el mes pasado, probablemente también lo sea". KNN formaliza exactamente este razonamiento basado en casos.
+
+Esta aproximación se alinea con la **medicina basada en casos** (case-based reasoning), una metodología reconocida en educación y práctica médica. En lugar de aprender reglas generales abstractas, KNN memoriza todos los casos específicos y predice basándose en los más similares.
+
+**¿Cuándo es útil KNN en medicina?**
+
+Aunque no es el algoritmo más potente, KNN tiene nichos específicos donde destaca:
+
+**Ventajas únicas**:
+- **Simplicidad conceptual**: Fácil de explicar a stakeholders no técnicos
+- **Sin fase de entrenamiento**: Útil cuando los datos cambian frecuentemente
+- **Naturalmente multiclase**: Maneja múltiples diagnósticos sin modificación
+- **Estimación de incertidumbre**: Las proporciones de vecinos dan confianza en la predicción
+- **Detección de outliers**: Pacientes sin vecinos cercanos son casos raros/atípicos
+
+**Aplicaciones prácticas en salud**:
+
+- **Imputación de datos faltantes**: Completar valores faltantes en registros médicos basándose en pacientes similares
+- **Sistemas de recomendación médica**: Sugerir tratamientos basados en resultados de pacientes similares
+- **Detección de pacientes raros**: Identificar casos atípicos que requieren atención especial
+- **Farmacovigilancia**: Detectar reacciones adversas inusuales comparando con casos históricos
+- **Medicina de urgencias**: Clasificación rápida cuando no hay tiempo para entrenar modelos complejos
+- **Investigación clínica**: Matching de pacientes para estudios caso-control
+
+**Un ejemplo real de aplicación**: El sistema de imputación en grandes bases de datos clínicas (como UK Biobank) usa variantes de KNN para completar datos faltantes. En lugar de descartar pacientes con información incompleta, KNN encuentra pacientes similares en características conocidas y usa sus valores para imputar los faltantes, preservando relaciones entre variables.
+
+**Las limitaciones importantes de KNN**
+
+KNN tiene desventajas significativas que debemos considerar:
+
+- **Escala de variables**: Absolutamente crítico normalizar. Una variable en mg/L vs otra en g/dL dominaría la distancia
+- **Maldición de la dimensionalidad**: Con muchas variables (>20), todos los puntos parecen equidistantes
+- **Costo computacional**: Cada predicción requiere calcular distancias a TODOS los casos históricos
+- **Almacenamiento**: Debe mantener todos los datos de entrenamiento en memoria
+- **Datos categóricos**: Requiere codificación cuidadosa (no simplemente 1,2,3...)
+- **Variables irrelevantes**: "Contaminan" el cálculo de distancia
+
+**KNN como baseline**
+
+En investigación médica, KNN frecuentemente se usa como **método de referencia** (baseline). Si un algoritmo complejo no puede superar a KNN simple, probablemente el problema no requiere tanta complejidad, o hay problemas con la calidad de datos.
+
+**Mejoras modernas sobre KNN básico**:
+
+- **KNN ponderado**: Vecinos más cercanos tienen más peso
+- **KNN con selección de características**: Usar solo variables relevantes
+- **Metric learning**: Aprender la métrica de distancia óptima para el problema
+- **Approximate nearest neighbors**: Algoritmos rápidos para grandes datasets (ej: LSH, k-d trees)
+
+En resumen, KNN es como el estetoscopio de machine learning: simple, confiable, no siempre el mejor, pero útil en muchas situaciones y excelente para entender conceptos fundamentales.
 
 ## Fundamentos Teóricos
 
@@ -1307,7 +1582,58 @@ cat("Confianza:", attr(pred_nuevo, "prob"), "\n")
 - **Sensible a calidad de datos**: Requiere limpieza y preprocesamiento cuidadoso
 - **Local**: Decisiones basadas solo en vecindad, no patrones globales
 
+---
+
 # K-Means Clustering
+
+Hasta ahora hemos trabajado con **aprendizaje supervisado**: teníamos etiquetas conocidas (diabetes sí/no, enfermedad cardíaca sí/no) y entrenábamos modelos para predecirlas. Ahora damos un giro fundamental hacia el **aprendizaje no supervisado**, donde no tenemos etiquetas y buscamos descubrir patrones ocultos en los datos.
+
+**De la predicción al descubrimiento: un cambio de paradigma**
+
+En medicina, no siempre sabemos de antemano qué grupos o subtipos existen. K-Means clustering nos permite hacer preguntas exploratorias fundamentales: ¿Existen subtipos naturales de diabetes con perfiles metabólicos distintos? ¿Se agrupan los pacientes con hipertensión en categorías según sus patrones de biomarcadores? ¿Hay fenotipos distintos de respuesta a tratamiento?
+
+Este cambio de supervisado a no supervisado refleja la transición de **medicina basada en protocolos** a **medicina de precisión**. En lugar de tratar a todos los pacientes diabéticos igual, clustering puede revelar que existen 3-4 subgrupos con características fisiopatológicas distintas que requieren tratamientos diferenciados.
+
+**¿Por qué es importante el clustering en medicina moderna?**
+
+La medicina está viviendo una revolución de personalización. Cada vez más reconocemos que las enfermedades "clásicas" son en realidad heterogéneas, con subtipos que tienen causas, pronósticos y respuestas a tratamiento diferentes. El clustering es una herramienta clave para descubrir esta heterogeneidad.
+
+**Aplicaciones transformadoras en salud**:
+
+- **Diabetes heterogénea**: Estudios escandinavos (Ahlqvist et al., Lancet Diabetes & Endocrinology 2018) usaron clustering y identificaron 5 subtipos de diabetes con riesgos y complicaciones distintas, revolucionando cómo pensamos sobre esta enfermedad
+- **Asma fenotípica**: Clustering de pacientes asmáticos revela fenotipos (alérgico, eosinofílico, neutrofílico) que responden diferente a corticoides vs biológicos
+- **Cáncer molecular**: Clustering de perfiles genómicos identifica subtipos de cáncer de mama (Luminal A, Luminal B, HER2+, Basal) con pronósticos y tratamientos radicalmente diferentes
+- **Sepsis heterogénea**: Clustering identifica endotipos de sepsis con respuestas distintas a fluidos y vasopresores
+- **Salud poblacional**: Segmentación de pacientes en sistemas de salud para programas de manejo de enfermedad crónica
+- **Farmacogenómica**: Identificación de grupos de pacientes con perfiles de efectos adversos similares
+
+**Un caso revolucionario**: El caso más impactante es probablemente la reclasificación molecular del cáncer de mama. Tradicionalmente clasificado por histología (ductal, lobular), el clustering de perfiles de expresión génica reveló subtipos moleculares (Perou et al., Nature 2000). Esto cambió completamente el tratamiento: ahora sabemos que un tumor Luminal A tiene mejor pronóstico y responde a hormonoterapia, mientras que uno Basal-like (triple negativo) requiere quimioterapia agresiva. **Esto salvó innumerables vidas al evitar sobre-tratamiento en unos casos y sub-tratamiento en otros**.
+
+**Clustering para medicina de precisión: del grupo al individuo**
+
+El flujo típico en investigación médica con clustering es:
+
+1. **Descubrimiento**: Usar clustering para identificar subgrupos en datos complejos
+2. **Caracterización**: Estudiar qué hace únicos a cada cluster (biomarcadores, genética, pronóstico)
+3. **Validación**: Confirmar clusters en poblaciones independientes
+4. **Clasificación**: Desarrollar reglas simples (árbol de decisión, scores) para asignar nuevos pacientes al cluster correcto
+5. **Personalización**: Adaptar tratamientos según cluster
+
+**Limitaciones y consideraciones críticas**
+
+El clustering tiene desafíos importantes en medicina:
+
+- **Subjetividad**: No hay respuesta "correcta" sobre número de clusters
+- **Estabilidad**: Clusters pueden cambiar con pequeñas variaciones en datos
+- **Validación biológica necesaria**: Clusters estadísticos deben tener significado biológico/clínico
+- **Riesgo de sobre-interpretación**: Encontrar patrones donde no hay (especialmente con pocas observaciones)
+- **No implica causalidad**: Clustering muestra asociación, no mecanismo
+
+**K-Means específicamente**
+
+K-Means es el algoritmo de clustering más popular por su simplicidad y eficiencia. Asume clusters esféricos de tamaño similar, lo cual puede no ser cierto en medicina (por ejemplo, una enfermedad rara formará un cluster pequeño). Para casos más complejos, existen alternativas como clustering jerárquico, DBSCAN, o Gaussian Mixture Models.
+
+En medicina, K-Means es excelente como **punto de partida exploratorio**. Nos da una primera aproximación a la estructura de los datos que luego podemos refinar con métodos más sofisticados o validar con conocimiento clínico.
 
 ## Fundamentos Teóricos
 
@@ -1588,7 +1914,79 @@ cat("Cluster 3:",
 
 **Importante**: Clustering es **exploratorio**. Requiere validación clínica y biológica de clusters.
 
+---
+
 # Análisis de Componentes Principales (PCA)
+
+Después de explorar clustering, que nos ayudó a encontrar grupos naturales en datos, ahora abordamos otro desafío fundamental del aprendizaje no supervisado: **la maldición de la dimensionalidad**. PCA es la técnica más utilizada para reducir la complejidad de datos médicos de alta dimensión, convirtiendo miles de variables en unas pocas componentes informativas.
+
+**El problema de "demasiadas variables, muy pocas muestras"**
+
+La medicina moderna enfrenta una paradoja: gracias a tecnologías ómicas (genómica, proteómica, metabolómica) y dispositivos de monitoreo, podemos medir miles de variables en cada paciente. Pero conseguir pacientes es caro, lento y éticamente complejo. Esto crea el escenario temido de **p >> n**: muchas más variables que observaciones.
+
+**Ejemplos reales del problema**:
+
+- **Estudio de cáncer raro**: 20,000 genes medidos en 80 pacientes
+- **Ensayo de biomarker discovery**: 500 proteínas en 100 muestras de suero
+- **Neuroimagen funcional**: 100,000 voxeles cerebrales en 50 sujetos
+- **Wearables en cardiología**: 10,000 puntos de frecuencia cardíaca por paciente/día
+
+Con tantas variables, surgen problemas devastadores:
+
+- **Sobreajuste masivo**: Los modelos "memorizan" ruido en lugar de señal real
+- **Multicolinealidad severa**: Muchas variables están correlacionadas (genes en misma vía, proteínas relacionadas)
+- **Imposibilidad computacional**: Algunos algoritmos no pueden manejar matriz tan grande
+- **Imposibilidad de visualización**: No podemos graficar 10,000 dimensiones
+- **Interpretación imposible**: ¿Cómo explicar un modelo con 5,000 coeficientes?
+
+**PCA al rescate: de miles de variables a puñado de componentes**
+
+PCA nos permite "comprimir" información. En lugar de 10,000 genes, podemos trabajar con 10-20 componentes principales que capturan 80-90% de la variabilidad total. Es como resumir un libro de 500 páginas en 5 páginas manteniendo las ideas esenciales.
+
+**¿Cómo revolucionó PCA la investigación médica?**
+
+PCA ha sido fundamental en algunos de los avances más importantes de la medicina moderna:
+
+**Aplicaciones transformadoras**:
+
+- **Genómica del cáncer**: El análisis seminal de subtipos moleculares de cáncer (Perou et al., Nature 2000) usó PCA para reducir 8,000 genes a componentes principales, revelando que los primeros 2-3 PCs separaban perfectamente subtipos con pronósticos radicalmente diferentes
+
+- **Farmacogenómica**: PCA de variantes genéticas identifica estructura poblacional (ancestría), crucial para estudios de asociación genética y medicina personalizada
+
+- **Metabolómica clínica**: Reducir 300 metabolitos a 5-10 componentes que representan "firmas metabólicas" de enfermedad
+
+- **Neuroimagen**: Comprimir millones de voxeles a componentes que representan redes cerebrales funcionales
+
+- **Calidad de vida**: Múltiples cuestionarios (SF-36, etc.) resumidos en componentes de "salud física" y "salud mental"
+
+- **Epidemiología social**: Indicadores socioeconómicos (educación, ingresos, vivienda) resumidos en índice de deprivación
+
+**Un caso icónico**: En 2008, Novembre et al. publicaron en Nature que aplicar PCA a variantes genéticas de europeos reproducía casi perfectamente el mapa geográfico de Europa. Los primeros 2 componentes principales capturaban gradientes norte-sur y este-oeste de variación genética. Esto demostró que PCA puede extraer información geográfica/poblacional de datos genéticos puros, revolucionando estudios de farmacogenética que deben controlar por ancestría.
+
+**PCA no es magia: limitaciones importantes**
+
+- **Linealidad**: Solo captura relaciones lineales. Relaciones complejas requieren métodos no lineales (t-SNE, UMAP)
+- **Interpretabilidad**: Un PC es combinación lineal de todas las variables originales. "PC1 explica 30% de varianza" no tiene significado biológico directo
+- **Sensibilidad a escala**: Requiere estandarización cuidadosa
+- **Pérdida de información**: Reducir dimensión siempre descarta algo. Debemos verificar que lo descartado sea ruido, no señal
+
+**Cuándo usar PCA vs otras técnicas**:
+
+- **PCA**: Reducción dimensional previa a análisis supervisado, visualización exploratoria
+- **t-SNE/UMAP**: Visualización de estructura compleja (no para modelado predictivo)
+- **Autoencoders**: Reducción dimensional no lineal cuando PCA no captura estructura
+- **Selección de variables**: Cuando necesitamos mantener variables interpretables originales
+
+**El flujo típico con PCA en investigación médica**:
+
+1. **Preprocesamiento**: Estandarizar variables
+2. **PCA**: Reducir dimensión
+3. **Exploración**: Visualizar scores (pacientes) y loadings (variables)
+4. **Selección**: Retener PCs que explican 70-90% varianza
+5. **Modelado**: Usar PCs como predictores en regresión/clasificación
+6. **Interpretación**: Analizar qué variables originales contribuyen a PCs importantes
+
+PCA es como el telescopio de machine learning en medicina: nos permite ver patrones en vastas cantidades de datos que serían invisibles a simple vista.
 
 ## Fundamentos Teóricos
 
@@ -1876,7 +2274,85 @@ cat("- Acelera entrenamiento\n")
 
 **Interpretación clínica**: PCs no tienen significado biológico directo. Requiere análisis de loadings para entender qué variables originales contribuyen.
 
+---
+
 # Validación y Comparación de Modelos
+
+Hemos aprendido múltiples algoritmos de machine learning, cada uno con sus fortalezas. Pero ahora enfrentamos la pregunta crucial que determina si nuestro modelo es útil en la práctica clínica o solo un ejercicio académico: **¿Funcionará en pacientes reales que nunca ha visto?**
+
+Esta sección es posiblemente la más importante de todo el documento. Un modelo brillante en datos de entrenamiento pero que falla en pacientes nuevos no solo es inútil, sino potencialmente peligroso. En medicina, donde las decisiones basadas en modelos pueden afectar vidas, la validación rigurosa no es opcional, es **ética y legalmente obligatoria**.
+
+**El escándalo de los modelos no validados**
+
+La historia de machine learning en medicina está llena de advertencias sobre validación inadecuada:
+
+- **IBM Watson for Oncology**: Promocionado masivamente, pero estudios independientes mostraron recomendaciones incorrectas y peligrosas en >30% de casos. El problema: entrenado principalmente con casos hipotéticos del Memorial Sloan Kettering, no validado adecuadamente en poblaciones diversas
+
+- **Sepsis prediction models**: Un estudio de 2019 en JAMA Internal Medicine mostró que modelos de predicción de sepsis con AUC >0.9 en datos internos caían a 0.6-0.7 en validación externa. La razón: sobreajuste a peculiaridades de un único hospital
+
+- **COVID-19 diagnostic models**: De 232 modelos publicados en 2020, una revisión sistemática encontró que **ninguno era adecuado para uso clínico** debido a validación inadecuada, sesgos de selección y sobreajuste
+
+**¿Por qué fallan tantos modelos médicos en validación?**
+
+Los desafíos únicos de validación en medicina incluyen:
+
+1. **Heterogeneidad poblacional**: Modelo entrenado en hospital urbano falla en rural
+2. **Deriva temporal**: Protocolos clínicos cambian, modelo queda obsoleto
+3. **Variabilidad en medición**: Diferentes laboratorios, equipos, protocolos
+4. **Prevalencia variable**: Modelo entrenado con 50% prevalencia falla con 5% real
+5. **Sesgos de selección**: Datos de conveniencia no representan población real
+6. **Data leakage**: Información del futuro contamina predicción (ej: usar resultado de laboratorio post-diagnóstico para predecir diagnóstico)
+
+**La importancia crítica en salud pública y regulación**
+
+A diferencia de otras aplicaciones de ML (recomendación de películas, publicidad), los modelos médicos:
+
+- **Afectan vidas humanas**: Error puede resultar en muerte o daño permanente
+- **Requieren aprobación regulatoria**: FDA, EMA exigen validación exhaustiva para dispositivos médicos
+- **Afectan equidad**: Modelos sesgados pueden perpetuar disparidades en salud
+- **Consumen recursos escasos**: Implementar modelo incorrecto desperdicia presupuesto limitado de salud
+- **Afectan confianza**: Fallos erosionan confianza en medicina basada en datos
+
+**¿Qué significa "validación rigurosa" en medicina?**
+
+El estándar de oro incluye:
+
+1. **Validación interna**: Cross-validation en datos originales (mínimo aceptable)
+2. **Validación temporal**: Entrenar en 2015-2018, validar en 2019-2020
+3. **Validación externa**: Entrenar en Hospital A, validar en Hospitales B, C, D
+4. **Validación en poblaciones diversas**: Verificar rendimiento en diferentes grupos étnicos, edades, sexos
+5. **Validación prospectiva**: El estándar de oro - recolectar nuevos datos y evaluar
+6. **Ensayos clínicos randomizados**: Para decisiones terapéuticas, demostrar que usar el modelo mejora outcomes vs práctica estándar
+
+**Frameworks internacionales para validación de modelos médicos**
+
+Existen guías reconocidas internacionalmente:
+
+- **TRIPOD** (Transparent Reporting of multivariable prediction models): Checklist de 22 ítems para reportar modelos de predicción
+- **PROBAST**: Herramienta para evaluar riesgo de sesgo en estudios de modelos predictivos
+- **CONSORT-AI**: Extensión de CONSORT para ensayos clínicos con intervenciones de inteligencia artificial
+- **STARD-AI**: Para estudios de precisión diagnóstica con AI
+
+**El costo de no validar adecuadamente**
+
+Más allá de daño a pacientes, hay consecuencias profesionales y legales:
+
+- **Retractación de papers**: Journals cada vez más exigen validación externa
+- **Litigación**: Hospitales demandados por implementar modelos no validados
+- **Pérdida de credibilidad**: El campo de ML médico sufre cuando modelos publicados no replican
+- **Recursos desperdiciados**: Tiempo y dinero invertido en implementar modelo que no funciona
+
+**Lo que aprenderemos**
+
+En esta sección veremos:
+
+- Métodos de validación (train/test, cross-validation, validación externa)
+- Métricas apropiadas para diferentes problemas clínicos
+- Comparación estadística rigurosa entre modelos
+- Curvas de aprendizaje para diagnosticar problemas
+- Mejores prácticas para reportar resultados
+
+La validación no es el paso final aburrido después de la parte "interesante" de construir modelos. Es la diferencia entre ciencia reproducible que salva vidas y ejercicio académico que termina en el archivo.
 
 ## Fundamentos Teóricos
 
@@ -1977,12 +2453,14 @@ Graficar error train/test vs tamaño de muestra:
 ### Comparación de Modelos
 
 **Procedimiento**:
+
 1. Fijar estrategia de validación (mismo folds para todos)
 2. Entrenar múltiples modelos
 3. Recolectar métricas de cada fold
 4. Comparar distribuciones de métricas
 
 **Pruebas estadísticas**:
+
 - **Paired t-test**: Comparar 2 modelos en mismos folds
 - **Friedman test**: Comparar múltiples modelos
 - **Post-hoc tests**: Identifivar diferencias específicas
@@ -2228,6 +2706,144 @@ cat("Sensibilidad:", round(cm_final$byClass["Sensitivity"], 4), "\n")
 cat("Especificidad:", round(cm_final$byClass["Specificity"], 4), "\n")
 ```
 
+### Explicabilidad del Modelo: ¿Por Qué Predice Así?
+
+En medicina, no basta con que un modelo sea preciso: **debe ser explicable**. Los clínicos necesitan entender:
+
+1. ¿Por qué el modelo predice que este paciente tiene alto riesgo?
+2. ¿Qué variables son más importantes para la predicción?
+3. ¿Cómo cambia la predicción si modificamos un factor de riesgo?
+
+La explicabilidad es crucial para:
+
+- **Confianza clínica**: Los médicos deben entender las recomendaciones
+- **Cumplimiento regulatorio**: FDA/EMA requieren transparencia en dispositivos médicos
+- **Detección de sesgos**: Identificar si el modelo usa características espurias
+- **Educación del paciente**: Explicar factores de riesgo modificables
+
+```{r explicabilidad-modelo}
+# ===========================================================================
+# EXPLICABILIDAD - Importancia de Variables
+# ===========================================================================
+cat("\n=== IMPORTANCIA DE VARIABLES ===\n")
+
+# La técnica varía según el tipo de modelo
+if (mejor_modelo_nombre %in% c("Random Forest", "Gradient Boosting")) {
+  # Para modelos basados en árboles: importancia intrínseca
+  importancia <- varImp(modelo_final_best)
+  print(importancia)
+  plot(importancia, main = paste("Importancia de Variables -", mejor_modelo_nombre),
+       top = 10)
+
+} else if (mejor_modelo_nombre == "Regresión Logística") {
+  # Para regresión logística: odds ratios
+  cat("\nOdds Ratios e Intervalos de Confianza:\n")
+  coefs <- coef(modelo_final_best$finalModel)
+  or_df <- data.frame(
+    Variable = names(coefs)[-1],  # Excluir intercepto
+    OR = exp(coefs[-1]),
+    stringsAsFactors = FALSE
+  ) |>
+    arrange(desc(abs(OR - 1)))
+
+  print(or_df)
+
+  # Visualización
+  or_df |>
+    mutate(Variable = reorder(Variable, OR)) |>
+    ggplot(aes(x = OR, y = Variable)) +
+    geom_point(size = 3) +
+    geom_vline(xintercept = 1, linetype = "dashed", color = "red") +
+    labs(title = "Odds Ratios - Regresión Logística",
+         x = "Odds Ratio (OR)",
+         y = "Variable") +
+    theme_minimal()
+
+} else {
+  # Para otros modelos: importancia por permutación (model-agnostic)
+  cat("\nUsando importancia por permutación (método agnóstico)...\n")
+  importancia <- varImp(modelo_final_best)
+  print(importancia)
+  plot(importancia, main = paste("Importancia de Variables -", mejor_modelo_nombre),
+       top = 10)
+}
+
+# ===========================================================================
+# EXPLICACIÓN A NIVEL DE INSTANCIA - Ejemplo de Paciente
+# ===========================================================================
+cat("\n=== EXPLICACIÓN PARA UN PACIENTE ESPECÍFICO ===\n")
+
+# Seleccionar un paciente de alto riesgo del conjunto de test
+idx_alto_riesgo <- which.max(predict(modelo_final_best, newdata = test_final, type = "prob")[,2])
+paciente_ejemplo <- test_final[idx_alto_riesgo, ]
+
+cat("\nPaciente seleccionado (alto riesgo predicho):\n")
+print(paciente_ejemplo)
+
+# Predicción para este paciente
+pred_paciente <- predict(modelo_final_best, newdata = paciente_ejemplo, type = "prob")
+cat("\nProbabilidad de enfermedad cardíaca:", round(pred_paciente[,2], 3), "\n")
+cat("Diagnóstico real:", as.character(paciente_ejemplo$enfermedad), "\n")
+
+# Análisis de sensibilidad simple: ¿Qué pasa si cambiamos una variable?
+cat("\n=== ANÁLISIS DE SENSIBILIDAD ===\n")
+cat("¿Cómo cambiaría la predicción si modificamos factores de riesgo?\n\n")
+
+# Ejemplo: Reducir colesterol
+paciente_modificado <- paciente_ejemplo
+paciente_modificado$colesterol <- paciente_modificado$colesterol * 0.8  # Reducir 20%
+pred_modificado <- predict(modelo_final_best, newdata = paciente_modificado, type = "prob")
+
+cat("Escenario 1: Reducir colesterol 20%\n")
+cat("  Probabilidad original:", round(pred_paciente[,2], 3), "\n")
+cat("  Nueva probabilidad:", round(pred_modificado[,2], 3), "\n")
+cat("  Cambio:", round((pred_modificado[,2] - pred_paciente[,2]) * 100, 1), "puntos porcentuales\n\n")
+
+# Ejemplo: Aumentar ejercicio (reducir frecuencia cardíaca máxima)
+paciente_modificado2 <- paciente_ejemplo
+if ("fc_maxima" %in% names(paciente_ejemplo)) {
+  paciente_modificado2$fc_maxima <- paciente_modificado2$fc_maxima + 20  # Mejor condición física
+  pred_modificado2 <- predict(modelo_final_best, newdata = paciente_modificado2, type = "prob")
+
+  cat("Escenario 2: Mejorar condición física (FC máxima +20)\n")
+  cat("  Probabilidad original:", round(pred_paciente[,2], 3), "\n")
+  cat("  Nueva probabilidad:", round(pred_modificado2[,2], 3), "\n")
+  cat("  Cambio:", round((pred_modificado2[,2] - pred_paciente[,2]) * 100, 1), "puntos porcentuales\n\n")
+}
+
+cat("Interpretación clínica:\n")
+cat("Estos análisis muestran qué factores de riesgo modificables\n")
+cat("tendrían mayor impacto en reducir el riesgo del paciente.\n")
+```
+
+**Técnicas avanzadas de explicabilidad** (requieren paquetes adicionales):
+
+- **SHAP (SHapley Additive exPlanations)**: Valores de Shapley para cada predicción
+
+  - Paquete: `shapr`, `fastshap`
+  - Ventaja: Matemáticamente riguroso, basado en teoría de juegos
+
+- **LIME (Local Interpretable Model-agnostic Explanations)**: Aproximación local lineal
+
+  - Paquete: `lime`
+  - Ventaja: Funciona con cualquier modelo (black-box)
+
+- **Partial Dependence Plots (PDP)**: Efecto marginal de cada variable
+
+  - Paquete: `pdp`, `iml`
+  - Ventaja: Muestra relaciones no lineales
+
+- **ICE Plots (Individual Conditional Expectation)**: PDP a nivel individual
+
+  - Ventaja: Revela heterogeneidad en efectos
+
+**Consideraciones en salud**:
+
+- La explicabilidad NO es opcional en medicina
+- Reguladores (FDA, EMA) cada vez exigen más transparencia
+- La directiva EU AI Act clasifica aplicaciones médicas como "alto riesgo"
+- GDPR requiere "derecho a la explicación" en decisiones automatizadas
+
 ### Recomendaciones para Validación en Salud
 
 1. **Usar estratificación**: Mantener proporción de casos/controles
@@ -2236,6 +2852,10 @@ cat("Especificidad:", round(cm_final$byClass["Specificity"], 4), "\n")
 4. **Validación temporal**: Si datos temporales, dividir por fecha
 5. **Reportar intervalos de confianza**: No solo medias
 6. **Considerar costo de errores**: FP vs FN tienen consecuencias diferentes
+
+Con estas herramientas de validación robusta, ahora tenemos el arsenal completo para desarrollar, evaluar y comparar modelos de machine learning en medicina. La siguiente sección sintetiza todo lo aprendido en un marco integrado de mejores prácticas.
+
+---
 
 # Conclusiones y Mejores Prácticas
 
@@ -2392,18 +3012,6 @@ cat("Especificidad:", round(cm_final$byClass["Specificity"], 4), "\n")
 | **PCA** | ★★☆☆☆ | N/A | ★★★★☆ | ★★★★☆ | Reducción dimensional (genómica, imágenes) |
 
 ★ = Muy bajo, ★★★★★ = Muy alto
-
-## Próximos Pasos
-
-Para profundizar:
-
-1. **Deep Learning**: Redes neuronales para imágenes médicas
-2. **Análisis de supervivencia**: Cox, Random Survival Forests
-3. **Series temporales**: Señales ECG, EEG
-4. **NLP médico**: Análisis de notas clínicas
-5. **Causal inference**: Estimación de efectos causales
-6. **Federated learning**: Colaboración multi-céntrica
-7. **Active learning**: Etiquetado inteligente
 
 ---
 
