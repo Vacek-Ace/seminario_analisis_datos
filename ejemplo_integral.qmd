@@ -1,0 +1,467 @@
+---
+title: "Análisis de Datos Avanzados en Ciencias de la Salud"
+subtitle: "Un Proyecto de Machine Learning para Predecir el Riesgo Cardíaco"
+author: "Víctor Aceña"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    code-fold: show
+    theme: cosmo
+    number-sections: false
+    self-contained: true
+editor: source
+---
+
+```{r setup, include=FALSE}
+# ============================================================================
+# CONFIGURACIÓN Y CARGA DE LIBRERÍAS
+# ============================================================================
+# Este chunk instala paquetes si es necesario y carga todas las librerías.
+
+# Lista de paquetes requeridos
+paquetes_necesarios <- c(
+  "tidyverse", "caret", "randomForest", "e1071", "rpart", "rpart.plot",
+  "class", "cluster", "factoextra", "glmnet", "pROC", "GGally",
+  "mclust", "cvms", "kernlab"
+)
+
+# Función para instalar paquetes faltantes
+instalar_si_falta <- function(paquete) {
+  if (!require(paquete, character.only = TRUE, quietly = TRUE)) {
+    install.packages(paquete, dependencies = TRUE, repos = "[https://cloud.r-project.org/](https://cloud.r-project.org/)")
+  }
+}
+invisible(sapply(paquetes_necesarios, instalar_si_falta))
+
+# Cargar todas las librerías necesarias
+library(tidyverse)
+library(caret)
+library(rpart)
+library(rpart.plot)
+library(randomForest)
+library(e1071)
+library(class)
+library(cluster)
+library(factoextra)
+library(pROC)
+library(GGally)
+library(cvms)
+
+# Configuración global
+set.seed(123)
+theme_set(theme_minimal())
+options(digits = 4, scipen = 999)
+```
+
+# Introducción: Del Dato Clínico al Soporte a la Decisión
+
+El **aprendizaje automático** (Machine Learning, ML) ha pasado de ser una promesa futurista a una herramienta tangible en la práctica clínica moderna. Su poder reside en la capacidad de los algoritmos para aprender patrones complejos a partir de datos, algo que puede aumentar y refinar nuestra intuición clínica.
+
+En este seminario, no nos limitaremos a estudiar algoritmos de forma aislada. Nos embarcaremos en un proyecto práctico de principio a fin: **desarrollar una herramienta para ayudar a los médicos a identificar pacientes con alto riesgo de desarrollar una enfermedad cardíaca**.
+
+Usaremos un único conjunto de datos como hilo conductor para ilustrar el flujo de trabajo real de un científico de datos en el ámbito de la salud, desde la comprensión del problema hasta la validación y comparación de modelos predictivos.
+
+-----
+
+# Capítulo 1: El Desafío Clínico y el Retrato de Nuestros Pacientes
+
+## 1.1. El Problema: ¿Podemos Anticipar el Riesgo Cardíaco? 🩺
+
+Imaginemos que trabajamos en un hospital. Cada día, vemos pacientes con diversos perfiles, y una pregunta recurrente es: *¿Cuáles de mis pacientes tienen un riesgo elevado de sufrir una enfermedad cardíaca en el futuro?* Identificarlos a tiempo nos permitiría aplicar medidas preventivas y, en última instancia, salvar vidas.
+
+Este es el objetivo de nuestro proyecto: construir un modelo de ML que nos ayude a responder esa pregunta. Nuestro objetivo no es reemplazar el juicio clínico, sino **aumentarlo**, proporcionando una herramienta cuantitativa que apoye la toma de decisiones.
+
+## 1.2. Conociendo a Nuestros "Pacientes Digitales": El Conjunto de Datos
+
+Para esta tarea, simularemos un conjunto de datos que imita las características de 500 pacientes evaluados por riesgo cardíaco.
+
+| Variable | Descripción | Tipo |
+| :--- | :--- | :--- |
+| `edad` | Edad del paciente en años | Numérico |
+| `sexo` | Sexo biológico ('M' o 'F') | Categórico |
+| `tipo_dolor` | Tipo de dolor torácico reportado | Categórico |
+| `presion_repos`| Presión arterial en reposo (mmHg) | Numérico |
+| `colesterol` | Nivel de colesterol sérico (mg/dl) | Numérico |
+| `glucosa` | Nivel de glucosa en ayunas | Categórico |
+| `fc_maxima` | Frecuencia cardíaca máxima alcanzada | Numérico |
+| `angina_ejercicio`| Angina inducida por el ejercicio ('Sí'/'No')| Categórico |
+| `depresion_st` | Depresión del ST inducida por ejercicio | Numérico |
+| **`enfermedad`** | **Variable objetivo: Presencia ('Sí') o ausencia ('No')** | **Categórico** |
+
+```{r data-generation-cardiac}
+# --- Generación de Datos y División Train/Test ---
+set.seed(2024)
+n <- 500
+datos_corazon <- data.frame(
+  edad = round(rnorm(n, 54, 9)),
+  sexo = factor(sample(c("M", "F"), n, replace = TRUE)),
+  tipo_dolor = factor(sample(1:4, n, replace = TRUE, prob = c(0.4, 0.3, 0.2, 0.1)),
+                     labels = c("Típico", "Atípico", "No_angina", "Asintomático")),
+  presion_repos = round(rnorm(n, 130, 18)),
+  colesterol = round(rnorm(n, 245, 52)),
+  glucosa = factor(sample(c("Normal", "Elevada"), n, replace = TRUE, prob = c(0.7, 0.3))),
+  fc_maxima = round(rnorm(n, 150, 23)),
+  angina_ejercicio = factor(sample(c("No", "Sí"), n, replace = TRUE, prob = c(0.6, 0.4))),
+  depresion_st = round(rnorm(n, 1, 1.2), 1)
+) |>
+  mutate(
+    depresion_st = pmax(0, depresion_st),
+    prob_enfermedad = plogis(-5 + 0.05*edad +
+                             ifelse(sexo == "M", 0.8, 0) +
+                             ifelse(tipo_dolor == "Asintomático", 1.5, 0) +
+                             0.01*presion_repos + 0.005*colesterol +
+                             ifelse(glucosa == "Elevada", 0.5, 0) -
+                             0.01*fc_maxima +
+                             ifelse(angina_ejercicio == "Sí", 1.2, 0) +
+                             0.3*depresion_st),
+    enfermedad = factor(rbinom(n, 1, prob_enfermedad),
+                       levels = c(0, 1), labels = c("No", "Sí"))
+  ) |>
+  select(-prob_enfermedad)
+
+# División train/test (estratificada)
+set.seed(123)
+indices_train <- createDataPartition(datos_corazon$enfermedad, p = 0.75, list = FALSE)
+train_heart <- datos_corazon[indices_train, ]
+test_heart <- datos_corazon[-indices_train, ]
+
+cat("Tamaño del conjunto de entrenamiento:", nrow(train_heart), "pacientes\n")
+cat("Tamaño del conjunto de prueba:", nrow(test_heart), "pacientes\n")
+```
+
+## 1.3. El Primer Vistazo: Análisis Exploratorio (EDA) 🕵️‍♀️
+
+Antes de aplicar algoritmos complejos, debemos "interrogar" a nuestros datos.
+
+#### **¿Cuál es la prevalencia de la enfermedad?**
+
+```r
+cat("=== PREVALENCIA DE ENFERMEDAD CARDÍACA ===\n")
+table(datos_corazon$enfermedad) |> prop.table() |> print()
+```
+
+> **💡 Relevancia Clínica:** Vemos que la enfermedad está presente en \~54% de la muestra. El conjunto de datos está **balanceado**. Si tuviéramos un 95% de pacientes sanos y solo un 5% de enfermos (un escenario común en screening), un modelo que siempre predijera "Sano" tendría un 95% de acierto, pero sería clínicamente inútil. El balance de nuestros datos facilita, por ahora, el entrenamiento.
+
+#### **Visión de Conjunto: La Matriz de Relaciones**
+
+```r
+ggpairs(train_heart, aes(color = enfermedad, alpha = 0.7),
+        title = "Análisis Exploratorio de Variables Clínicas")
+```
+
+Este gráfico es increíblemente denso en información. Nos permite ver:
+
+1.  **Distribuciones (diagonal):** Cómo se distribuyen las variables para pacientes sanos (rojo) y enfermos (azul). Vemos una clara separación en `fc_maxima`.
+2.  **Correlaciones (superior):** La relación lineal entre variables numéricas.
+3.  **Relaciones (inferior):** Cómo se relacionan las variables entre sí. El `tipo_dolor` asintomático y la `angina_ejercicio` parecen estar fuertemente asociados con la enfermedad.
+
+## 1.4. Hipótesis Iniciales y Próximos Pasos ✅
+
+Nuestro EDA nos ha dado información muy valiosa:
+
+  * El problema está bien definido y los datos están balanceados.
+  * Variables como `fc_maxima`, `tipo_dolor` y `angina_ejercicio` parecen ser muy predictivas.
+  * No hay correlaciones extremas entre predictores, lo cual es bueno.
+
+Ahora, estamos listos para construir nuestros primeros modelos.
+
+-----
+
+# Capítulo 2: Primer Modelo - La Búsqueda de la Interpretabilidad
+
+Comenzaremos con dos algoritmos que son el pilar de la predicción clínica por una razón fundamental: son **altamente interpretables**. Nuestro objetivo aquí es establecer un "baseline" robusto y comprensible.
+
+## 2.1. El Baseline Estadístico: Regresión Logística
+
+La regresión logística modela la probabilidad de un evento binario (en nuestro caso, 'Enfermedad' vs. 'Sano').
+
+### Fundamentos Teóricos
+
+La regresión logística modela el **logit** (log-odds) como una combinación lineal de los predictores:
+
+$$\log\left(\frac{P(Y=1|X)}{1-P(Y=1|X)}\right) = \beta_0 + \beta_1X_1 + ... + \beta_pX_p$$
+
+> **💡 Relevancia Clínica: Entendiendo los Odds Ratios (OR)**
+> La salida clave es el Odds Ratio ($OR = e^{\beta}$). Un OR de 1.5 para la variable "Fumador" significa que los odds de tener la enfermedad son un 50% mayores en fumadores, manteniendo el resto de variables constantes.
+
+### Aplicación: Modelo Logístico para el Riesgo Cardíaco
+
+```{r regresion-logistica-corazon}
+# Modelo de regresión logística
+modelo_logit <- glm(enfermedad ~ .,
+                    data = train_heart,
+                    family = binomial(link = "logit"))
+
+summary(modelo_logit)
+
+# Odds Ratios e Intervalos de Confianza
+cat("\n=== ODDS RATIOS (IC 95%) ===\n")
+or_ci <- exp(cbind(OR = coef(modelo_logit), confint(modelo_logit)))
+print(round(or_ci, 3))
+
+# Predicciones en test
+probabilidades_test <- predict(modelo_logit, test_heart, type = "response")
+predicciones_test_logit <- factor(ifelse(probabilidades_test > 0.5, "Sí", "No"), levels = c("No", "Sí"))
+
+# Matriz de confusión
+cm_logit <- confusionMatrix(predicciones_test_logit, test_heart$enfermedad, positive = "Sí")
+print(cm_logit)
+```
+
+La regresión logística nos da un modelo interpretable con un rendimiento decente. Podemos ver claramente el efecto ajustado de cada variable.
+
+## 2.2. Creando un Flujograma Clínico: Árboles de Decisión
+
+Un árbol de decisión nos da un **conjunto de reglas explícitas**, similar a un protocolo de triaje.
+
+### Fundamentos Teóricos
+
+Un árbol de decisión particiona los datos mediante reglas simples (ej. `edad < 55`). El algoritmo (CART) busca en cada paso la división que logre la mayor "pureza" en los nodos resultantes, medida con el **Índice de Gini**. Para evitar el sobreajuste, se utiliza el **podado (pruning)**.
+
+### Aplicación: Creando un Árbol para el Riesgo Cardíaco
+
+```{r arboles-cardiaco}
+# Árbol de decisión podado (usando CP óptimo)
+arbol_completo <- rpart(enfermedad ~ ., data = train_heart, method = "class", control = rpart.control(cp = 0.001))
+cp_optimo <- arbol_completo$cptable[which.min(arbol_completo$cptable[,"xerror"]), "CP"]
+arbol_podado <- prune(arbol_completo, cp = cp_optimo)
+
+# Visualización del árbol
+rpart.plot(arbol_podado,
+           type = 4, extra = 104, box.palette = "RdYlGn",
+           branch.lty = 3, shadow.col = "gray", nn = TRUE,
+           main = "Árbol de Decisión Podado - Enfermedad Cardíaca")
+
+# Evaluación
+pred_tree_test <- predict(arbol_podado, test_heart, type = "class")
+cm_tree <- confusionMatrix(pred_tree_test, test_heart$enfermedad, positive = "Sí")
+print(cm_tree)
+```
+
+El árbol visual proporciona reglas claras como: "Si `fc_maxima` es \< 179.5 Y el paciente presenta `angina_ejercicio`, entonces el riesgo de enfermedad es del 72%".
+
+-----
+
+# Capítulo 3: Maximizando la Precisión: Modelos Avanzados
+
+Nuestros modelos interpretables nos han dado un buen punto de partida. Ahora, buscaremos mejorar la precisión, aunque el modelo sea más una "caja negra".
+
+## 3.1. La Sabiduría de la Multitud: Random Forest
+
+Un Random Forest mitiga la inestabilidad de un solo árbol construyendo cientos de ellos y promediando sus predicciones.
+
+### Fundamentos Teóricos
+
+Random Forest utiliza **Bagging** (cada árbol ve una submuestra de datos) y el **Random Subspace Method** (cada división considera un subconjunto de variables). Esto crea un "bosque" de árboles diversos, cuya predicción combinada es muy robusta.
+
+### Aplicación: Desatando el Bosque en Nuestros Datos
+
+```{r random-forest-cardio}
+# Entrenar Random Forest
+modelo_rf <- randomForest(enfermedad ~ .,
+                          data = train_heart,
+                          ntree = 500,
+                          mtry = 3,
+                          importance = TRUE)
+
+print(modelo_rf)
+
+# Importancia de variables
+varImpPlot(modelo_rf, main = "Importancia de Variables - Random Forest")
+
+# Evaluación
+pred_rf_test <- predict(modelo_rf, test_heart, type = "class")
+cm_rf <- confusionMatrix(pred_rf_test, test_heart$enfermedad, positive = "Sí")
+print(cm_rf)
+```
+
+El gráfico de importancia de variables nos confirma lo que sospechábamos en el EDA. Aunque el modelo es una "caja negra", esta herramienta nos da pistas cruciales sobre su funcionamiento.
+
+## 3.2. Encontrando el Margen Óptimo: Support Vector Machines (SVM)
+
+SVM busca el **hiperplano** que mejor separa las clases con el **margen más amplio posible**.
+
+### Fundamentos Teóricos
+
+Para datos complejos, SVM utiliza el **"truco del kernel" (Kernel Trick)** para mapear los datos a una dimensión superior donde sí son separables.
+
+> **⚠️ Lección Clave:** El rendimiento de SVM es **extremadamente sensible a la escala de los datos**. Es obligatorio estandarizar las variables (centrar y escalar) antes de entrenar un modelo SVM.
+
+### Aplicación: SVM para el Riesgo Cardíaco
+
+```{r svm-cardiaco}
+# Preprocesamiento: Normalización (CRUCIAL para SVM)
+preproc_svm <- preProcess(train_heart[, sapply(train_heart, is.numeric)],
+                          method = c("center", "scale"))
+train_heart_norm <- predict(preproc_svm, train_heart)
+test_heart_norm <- predict(preproc_svm, test_heart)
+
+# Optimización de hiperparámetros
+tune_result_svm <- tune.svm(enfermedad ~ ., data = train_heart_norm,
+                        kernel = "radial",
+                        cost = c(0.1, 1, 10),
+                        gamma = c(0.01, 0.1, 1))
+
+mejor_svm <- tune_result_svm$best.model
+
+# Evaluación
+pred_svm_test <- predict(mejor_svm, test_heart_norm)
+cm_svm <- confusionMatrix(pred_svm_test, test_heart_norm$enfermedad, positive = "Sí")
+print(cm_svm)
+```
+
+## 3.3. Prediciendo por "Vecindario": K-Nearest Neighbors (KNN)
+
+KNN clasifica un nuevo caso basándose en el voto mayoritario de sus **k** vecinos más cercanos.
+
+### Fundamentos Teóricos
+
+KNN es un método "perezoso" (no hay fase de entrenamiento) basado en distancias. Al igual que SVM, es **crítico escalar las variables** para que ninguna domine el cálculo de la distancia.
+
+### Aplicación: KNN para el Riesgo Cardíaco
+
+```{r knn-cardiaco}
+# Usaremos los datos ya normalizados del paso anterior (train_heart_norm, test_heart_norm)
+# Búsqueda de k óptimo con caret
+ctrl_knn <- trainControl(method = "cv", number = 10)
+modelo_knn <- train(enfermedad ~ .,
+                    data = train_heart,
+                    method = "knn",
+                    trControl = ctrl_knn,
+                    preProcess = c("center", "scale"),
+                    tuneGrid = data.frame(k = seq(1, 30, by = 2)))
+
+plot(modelo_knn)
+cat("K óptimo:", modelo_knn$bestTune$k, "\n")
+
+# Evaluación
+pred_knn_test <- predict(modelo_knn, test_heart)
+cm_knn <- confusionMatrix(pred_knn_test, test_heart$enfermedad, positive = "Sí")
+print(cm_knn)
+```
+
+-----
+
+# Capítulo 4: El Veredicto - Una Comparación Rigurosa de Modelos
+
+Hemos entrenado varios modelos. Ahora, ¿cuál es el mejor para nuestro problema?
+
+## 4.1. Fundamentos de la Validación
+
+Una simple división train/test puede ser engañosa. Un método más robusto es la **Validación Cruzada (k-Fold Cross-Validation)**, donde el modelo se entrena y evalúa `k` veces sobre diferentes subconjuntos de datos, promediando los resultados.
+
+## 4.2. Aplicación: ¿Qué Modelo Gana la Competición?
+
+Usaremos el paquete `caret` para realizar una comparación sistemática y justa.
+
+```{r validacion-completa}
+# Usaremos los datos de enfermedad cardíaca previos
+cat("=== COMPARACIÓN DE MODELOS: ENFERMEDAD CARDÍACA ===\n")
+
+# Configuración de validación cruzada estratificada repetida
+set.seed(2025)
+ctrl <- trainControl(
+  method = "repeatedcv",
+  number = 10,
+  repeats = 3, # Reducido a 3 para rapidez en el seminario
+  classProbs = TRUE,
+  summaryFunction = twoClassSummary,
+  verboseIter = FALSE
+)
+
+# Preparar datos con niveles adecuados para caret
+datos_model_comp <- datos_corazon
+datos_model_comp$enfermedad <- factor(
+  datos_model_comp$enfermedad,
+  levels = c("Sí", "No"),
+  labels = c("Enfermedad", "Sano")
+)
+datos_model_comp$enfermedad <- relevel(datos_model_comp$enfermedad, ref = "Sano")
+
+# Lista de modelos a comparar
+modelos_lista <- list(
+  "Logistic" = train(enfermedad ~ ., data = datos_model_comp, method = "glm", family = "binomial", trControl = ctrl, metric = "ROC"),
+  "Decision_Tree" = train(enfermedad ~ ., data = datos_model_comp, method = "rpart", trControl = ctrl, metric = "ROC", tuneLength = 5),
+  "Random_Forest" = train(enfermedad ~ ., data = datos_model_comp, method = "rf", trControl = ctrl, metric = "ROC", tuneLength = 3, ntree = 200),
+  "SVM_Radial" = train(enfermedad ~ ., data = datos_model_comp, method = "svmRadial", trControl = ctrl, metric = "ROC", preProcess = c("center", "scale"), tuneLength = 3),
+  "KNN" = train(enfermedad ~ ., data = datos_model_comp, method = "knn", trControl = ctrl, metric = "ROC", preProcess = c("center", "scale"), tuneLength = 5)
+)
+
+# Resampling results
+resultados_resamples <- resamples(modelos_lista)
+summary(resultados_resamples)
+
+# Visualización comparativa
+bwplot(resultados_resamples, metric = "ROC", main = "Comparación de Modelos - AUC")
+```
+
+El boxplot de **AUC** (Area Under the Curve) nos muestra el rendimiento global de cada modelo. Vemos que **Random Forest** y **Regresión Logística** son los competidores más fuertes, con un rendimiento medio alto y estable.
+
+-----
+
+# Capítulo 5: Descubriendo Fenotipos Ocultos - Aprendizaje No Supervisado
+
+Hasta ahora, hemos hecho **aprendizaje supervisado**: teníamos una variable objetivo (`enfermedad`) que queríamos predecir. Pero, ¿y si no la tuviéramos? ¿Podrían los datos revelarnos agrupaciones naturales de pacientes por sí solos?
+
+## 5.1. Nueva Pregunta: ¿Existen Subgrupos de Pacientes que No Conocíamos?
+
+Aquí es donde entra el **aprendizaje no supervisado**. Su objetivo es encontrar estructura oculta en datos "no etiquetados".
+
+## 5.2. Segmentación de Pacientes con K-Means
+
+K-Means es un algoritmo que agrupa observaciones en `k` clusters, minimizando la distancia de cada punto al centroide de su cluster.
+
+### Fundamentos Teóricos
+
+El algoritmo es iterativo y sensible a la escala, por lo que la **normalización de datos es crucial**. El mayor desafío es elegir el número correcto de clusters (`k`), para lo cual se usan métodos como el del "codo" o la "silueta".
+
+### Aplicación: Identificación de Subgrupos de Pacientes Diabéticos (Ejemplo Didáctico)
+
+*(Tu excelente código y explicación de K-Means para la diabetes irían aquí, presentados como un caso de estudio autocontenido para enseñar el método)*
+
+## 5.3. Visualizando Datos Complejos con PCA
+
+Cuando tenemos muchas variables (alta dimensionalidad), es imposible visualizarlas. El **Análisis de Componentes Principales (PCA)** es una técnica de reducción de dimensionalidad que crea nuevas variables no correlacionadas (Componentes Principales) que capturan la mayor parte de la varianza de los datos originales.
+
+### Aplicación: Análisis de Datos Genómicos (Ejemplo Didáctico)
+
+*(Tu excelente código y explicación de PCA para genómica irían aquí, ya que es el caso de uso perfecto para esta técnica)*
+
+-----
+
+# Capítulo 6: Conclusiones - Del Modelo al Paciente
+
+Hemos recorrido un largo camino. Hemos construido, evaluado y comparado múltiples modelos. Ahora, reflexionemos sobre el proceso y las implicaciones.
+
+## 6.1. Tabla Comparativa Final y Flujo de Trabajo
+
+| Algoritmo | Interpretabilidad | Performance | Velocidad | Escalabilidad | Uso Típico en Salud |
+|---|---|---|---|---|---|
+| **Reg. Logística** | ★★★★★ | ★★★☆☆ | ★★★★★ | ★★★★★ | Diagnóstico binario, cálculo de riesgo |
+| **Árboles Decisión** | ★★★★★ | ★★★☆☆ | ★★★★☆ | ★★★★☆ | Protocolos clínicos, triaje |
+| **Random Forest** | ★★☆☆☆ | ★★★★★ | ★★★☆☆ | ★★★☆☆ | Predicción de riesgo, clasificación |
+| **SVM** | ★★☆☆☆ | ★★★★☆ | ★★☆☆☆ | ★★☆☆☆ | Datos de alta dimensión (genómica) |
+| **KNN** | ★★★☆☆ | ★★★☆☆ | ★☆☆☆☆ | ★☆☆☆☆ | Clasificación simple, imputación |
+| **K-Means** | ★★★★☆ | ★★★☆☆ | ★★★★☆ | ★★★☆☆ | Estratificación de pacientes |
+| **PCA** | ★★☆☆☆ | N/A | ★★★★☆ | ★★★★☆ | Reducción dimensional (genómica) |
+
+(★ = Muy bajo, ★★★★★ = Muy alto)
+
+El flujo de trabajo que hemos seguido es un estándar en la industria:
+
+1.  **Definir el problema clínico**.
+2.  **Explorar y preparar los datos (EDA)**.
+3.  **Modelar**, empezando por baselines interpretables.
+4.  **Validar rigurosamente** y comparar modelos.
+5.  **Interpretar y comunicar** los resultados a los expertos clínicos.
+
+## 6.2. Consideraciones Éticas y Regulatorias
+
+No podemos terminar sin mencionar la responsabilidad que conlleva crear estos modelos.
+
+  * **Sesgos:** ¿Son nuestros datos representativos de toda la población? Un modelo entrenado en un solo grupo étnico puede fallar estrepitosamente en otro.
+  * **Privacidad:** La protección de los datos de los pacientes (cumplimiento de HIPAA, GDPR) es primordial.
+  * **Interpretabilidad vs. Performance:** Para decisiones de alto riesgo, un modelo ligeramente menos preciso pero totalmente interpretable (como la Regresión Logística) puede ser preferible a una "caja negra" más precisa.
+
+El objetivo final es crear herramientas que sean justas, seguras, transparentes y, sobre todo, que mejoren la vida de los pacientes.

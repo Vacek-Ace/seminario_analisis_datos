@@ -1,0 +1,2415 @@
+---
+title: "Análisis de Datos Avanzados en Ciencias de la Salud"
+subtitle: "Aprendizaje Automático con R - Enfoque Teórico-Práctico"
+author: "Víctor Aceña"
+format:
+  html:
+    toc: true
+    toc-depth: 1
+    code-fold: show
+    theme: cosmo
+    number-sections: true
+    self-contained-math: true
+editor: source
+---
+
+# Introducción al Aprendizaje Automático en Salud
+
+## Contexto en Ciencias de la Salud
+
+El **aprendizaje automático** (Machine Learning, ML) ha revolucionado la investigación y práctica clínica moderna. Permite:
+
+- **Diagnóstico asistido**: Detección temprana de enfermedades (cáncer, diabetes, Alzheimer)
+- **Predicción de riesgo**: Estratificación de pacientes según probabilidad de eventos adversos
+- **Medicina personalizada**: Tratamientos adaptados a características individuales
+- **Epidemiología predictiva**: Modelado de brotes y propagación de enfermedades
+- **Análisis de imágenes médicas**: Radiología, histopatología, dermatología
+- **Farmacología**: Descubrimiento de fármacos y predicción de efectos adversos
+
+## Definición Formal
+
+El aprendizaje automático es un campo de la inteligencia artificial que estudia algoritmos que mejoran automáticamente su rendimiento mediante la experiencia (datos).
+
+**Definición de Tom Mitchell (1997)**: Un programa aprende de la experiencia E respecto a una tarea T medida por el desempeño P, si su desempeño en T, medido por P, mejora con la experiencia E.
+
+Vamos a verla con un ejemplo práctico:
+
+Imagina un programa diseñado para detectar si un correo electrónico es spam.
+
+- Tarea (T): Clasificar correos electrónicos como "spam" o "no spam".
+
+- Experiencia (E): Un conjunto de miles de correos electrónicos previamente etiquetados por humanos (por ejemplo, tú marcando un correo como spam).
+
+- Desempeño (P): El porcentaje de correos que el programa clasifica correctamente.
+
+Según la definición de Mitchell, el programa "aprende" si al procesar más y más correos etiquetados (la experiencia E), su capacidad para clasificar correctamente nuevos correos (el desempeño P en la tarea T) aumenta.
+
+## Tipos de Aprendizaje
+
+### Aprendizaje Supervisado
+
+Aprendemos una función $f: X \rightarrow Y$ que mapea características (X) a etiquetas (Y) usando ejemplos etiquetados.
+
+**Aplicaciones en salud**:
+
+- Clasificación de diagnósticos
+- Predicción de supervivencia
+- Detección de eventos adversos
+- Estratificación de riesgo
+
+**Tipos**:
+
+- **Clasificación**: Variable respuesta categórica (enfermo/sano, tipo de tumor)
+- **Regresión**: Variable respuesta continua (presión arterial, tiempo de supervivencia)
+
+### Aprendizaje No Supervisado
+
+Encontramos patrones ocultos en datos sin etiquetas. No hay variable respuesta.
+
+**Aplicaciones en salud**:
+
+- Identificación de subtipos de enfermedad
+- Segmentación de pacientes
+- Reducción de dimensionalidad en datos genómicos
+- Análisis de patrones de prescripción
+
+### Aprendizaje Semi-supervisado
+
+Combina datos etiquetados (pocos, costosos) con no etiquetados (muchos, baratos).
+
+**Relevancia**: En salud, etiquetar datos requiere expertos médicos, es costoso y tiempo-intensivo.
+
+```{r instalacion, message=FALSE, warning=FALSE, eval=TRUE}
+# ============================================================================
+# INSTALACIÓN AUTOMÁTICA DE PAQUETES NECESARIOS
+# ============================================================================
+# Este chunk verifica e instala automáticamente los paquetes que faltan
+
+# Lista de paquetes requeridos
+paquetes_necesarios <- c(
+  "tidyverse",        # Manipulación y visualización de datos
+  "caret",            # Framework de machine learning
+  "randomForest",     # Random Forest
+  "e1071",            # SVM y otras herramientas ML
+  "rpart",            # Árboles de decisión (CART)
+  "rpart.plot",       # Visualización de árboles
+  "class",            # KNN
+  "cluster",          # Algoritmos de clustering
+  "factoextra",       # Visualización de análisis multivariado
+  "glmnet",           # Regresión regularizada (Lasso, Ridge)
+  "pROC",             # Curvas ROC y análisis de rendimiento
+  "GGally",           # Extensiones para ggplot2 (matrices de correlación)
+  "ResourceSelection",# Prueba de Hosmer-Lemeshow
+  "mclust",           # Clustering basado en modelos
+  "pheatmap",         # Heatmaps avanzados
+  "plotly",           # Gráficos interactivos
+  "gridExtra",        # Organizar múltiples gráficos
+  "cvms",             # Visualización de matrices de confusión
+  "kernlab"           # Kernel-based machine learning (requerido por caret SVM)
+)
+
+# Función para instalar paquetes faltantes
+instalar_si_falta <- function(paquete) {
+  if (!require(paquete, character.only = TRUE, quietly = TRUE)) {
+    cat("Instalando paquete:", paquete, "\n")
+    install.packages(paquete, dependencies = TRUE, repos = "https://cloud.r-project.org/")
+    library(paquete, character.only = TRUE)
+  } else {
+    cat("✓ Paquete ya instalado:", paquete, "\n")
+  }
+}
+
+# Instalar paquetes faltantes
+cat("=== VERIFICANDO E INSTALANDO PAQUETES ===\n\n")
+invisible(sapply(paquetes_necesarios, instalar_si_falta))
+cat("\n=== INSTALACIÓN COMPLETADA ===\n")
+```
+
+```{r setup, message=FALSE, warning=FALSE}
+# ============================================================================
+# CONFIGURACIÓN Y CARGA DE LIBRERÍAS
+# ============================================================================
+
+# Cargar todas las librerías necesarias
+library(tidyverse)
+library(caret)
+library(rpart)
+library(rpart.plot)
+library(randomForest)
+library(e1071)
+library(class)
+library(cluster)
+library(factoextra)
+library(glmnet)
+library(pROC)
+library(GGally)
+library(ResourceSelection)
+library(mclust)
+library(pheatmap)
+library(plotly)
+library(gridExtra)
+library(cvms)
+
+# Configuración global
+set.seed(123)
+theme_set(theme_minimal())
+options(
+  digits = 4,
+  scipen = 999,  # Desactivar notación científica
+  warn = -1      # Suprimir warnings (opcional)
+)
+
+# Verificar versiones
+cat("\n=== INFORMACIÓN DEL SISTEMA ===\n")
+cat("Versión de R:", R.version.string, "\n")
+cat("Paquetes cargados exitosamente:\n")
+cat("  - tidyverse:", as.character(packageVersion("tidyverse")), "\n")
+cat("  - caret:", as.character(packageVersion("caret")), "\n")
+cat("  - randomForest:", as.character(packageVersion("randomForest")), "\n")
+cat("  - e1071:", as.character(packageVersion("e1071")), "\n")
+cat("\n¡Todo listo para comenzar! 🚀\n\n")
+```
+
+# Regresión Lineal
+
+## Fundamentos Teóricos
+
+### Modelo Matemático
+
+La regresión lineal simple modela la relación entre una variable dependiente $Y$ y una variable independiente $X$:
+
+$$Y_i = \beta_0 + \beta_1X_i + \epsilon_i$$
+
+donde:
+
+- $Y_i$: Variable respuesta para la observación $i$
+- $X_i$: Variable predictora
+- $\beta_0$: Intercepto (valor de Y cuando X=0)
+- $\beta_1$: Pendiente (cambio en Y por unidad de cambio en X)
+- $\epsilon_i \sim N(0, \sigma^2)$: Error aleatorio
+
+### Regresión Lineal Múltiple
+
+Extiende el modelo a múltiples predictores:
+
+$$Y_i = \beta_0 + \beta_1X_{i1} + \beta_2X_{i2} + ... + \beta_pX_{ip} + \epsilon_i$$
+
+En notación matricial: $\mathbf{Y} = \mathbf{X}\boldsymbol{\beta} + \boldsymbol{\epsilon}$
+
+### Estimación: Mínimos Cuadrados Ordinarios (MCO)
+
+Los coeficientes se estiman minimizando la suma de residuos al cuadrado:
+
+$$\hat{\boldsymbol{\beta}} = \arg\min_{\boldsymbol{\beta}} \sum_{i=1}^{n}(Y_i - \hat{Y}_i)^2 = (\mathbf{X}^T\mathbf{X})^{-1}\mathbf{X}^T\mathbf{Y}$$
+
+### Supuestos del Modelo
+
+1. **Linealidad**: Relación lineal entre X e Y
+2. **Independencia**: Observaciones independientes
+3. **Homocedasticidad**: Varianza constante de errores
+4. **Normalidad**: Errores distribuidos normalmente
+5. **No multicolinealidad**: Predictores no altamente correlacionados
+
+### Evaluación del Modelo
+
+- **$R^2$**: Proporción de varianza explicada $(0 \leq R^2 \leq 1)$
+- **$R^2$ ajustado**: Penaliza por número de predictores
+- **RMSE**: Raíz del error cuadrático medio $\sqrt{\frac{1}{n}\sum(Y_i - \hat{Y}_i)^2}$
+- **Prueba F**: Significancia global del modelo
+- **Prueba t**: Significancia individual de coeficientes
+
+## Aplicación en Salud: Predicción de Presión Arterial
+
+```{r regresion-lineal-salud}
+# Simular datos clínicos realistas
+set.seed(456)
+n <- 200
+
+# Generar datos de pacientes
+datos_pacientes <- data.frame(
+  edad = round(rnorm(n, mean = 55, sd = 15)),
+  peso = round(rnorm(n, mean = 75, sd = 15)),
+  imc = rnorm(n, mean = 26, sd = 4),
+  colesterol = round(rnorm(n, mean = 200, sd = 40)),
+  tabaquismo = factor(sample(c("No", "Sí"), n, replace = TRUE, prob = c(0.7, 0.3)))
+) |>
+  mutate(
+    # Presión arterial sistólica (modelo real con ruido)
+    pas = 90 + 0.5*edad + 0.3*peso + 2*imc + 0.15*colesterol +
+          ifelse(tabaquismo == "Sí", 10, 0) + rnorm(n, 0, 10),
+    pas = round(pas)
+  )
+
+# Estadísticas descriptivas
+summary(datos_pacientes)
+
+# Visualización de correlaciones
+library(GGally)
+ggpairs(datos_pacientes[, c("edad", "peso", "imc", "colesterol", "pas")],
+        title = "Matriz de Correlaciones - Variables Clínicas")
+
+# Modelo de regresión lineal simple
+modelo_simple <- lm(pas ~ edad, data = datos_pacientes)
+summary(modelo_simple)
+
+# Visualización
+ggplot(datos_pacientes, aes(x = edad, y = pas)) +
+  geom_point(alpha = 0.5, color = "steelblue") +
+  geom_smooth(method = "lm", se = TRUE, color = "red", fill = "pink", alpha = 0.2) +
+  labs(title = "Presión Arterial vs Edad",
+       x = "Edad (años)",
+       y = "Presión Arterial Sistólica (mmHg)",
+       caption = paste("R² =", round(summary(modelo_simple)$r.squared, 3))) +
+  theme_minimal(base_size = 12)
+
+# Interpretación: Por cada año adicional, la PAS aumenta en promedio
+cat("Interpretación: Por cada año adicional de edad, la presión arterial sistólica\n")
+cat("aumenta en promedio", round(coef(modelo_simple)[2], 2), "mmHg\n")
+cat("IC 95%:", confint(modelo_simple)[2,], "\n")
+
+# Modelo múltiple
+modelo_multiple <- lm(pas ~ edad + peso + imc + colesterol + tabaquismo,
+                      data = datos_pacientes)
+summary(modelo_multiple)
+
+# Comparación de modelos
+cat("\n=== COMPARACIÓN DE MODELOS ===\n")
+cat("Modelo Simple - R²:", round(summary(modelo_simple)$r.squared, 4), "\n")
+cat("Modelo Múltiple - R²:", round(summary(modelo_multiple)$r.squared, 4), "\n")
+cat("Modelo Múltiple - R² Ajustado:", round(summary(modelo_multiple)$adj.r.squared, 4), "\n")
+
+# Diagnóstico del modelo
+par(mfrow = c(2, 2))
+plot(modelo_multiple, main = "Diagnóstico del Modelo")
+par(mfrow = c(1, 1))
+
+# Predicción para nuevo paciente
+nuevo_paciente <- data.frame(
+  edad = 65,
+  peso = 80,
+  imc = 28,
+  colesterol = 220,
+  tabaquismo = "Sí"
+)
+
+prediccion <- predict(modelo_multiple, nuevo_paciente, interval = "prediction", level = 0.95)
+cat("\n=== PREDICCIÓN PARA NUEVO PACIENTE ===\n")
+cat("Paciente: Edad=65, Peso=80kg, IMC=28, Colesterol=220mg/dL, Fumador\n")
+cat("PAS estimada:", round(prediccion[1], 1), "mmHg\n")
+cat("IC 95% predicción: [", round(prediccion[2], 1), ",", round(prediccion[3], 1), "] mmHg\n")
+```
+
+### Interpretación Clínica
+
+Los coeficientes de regresión tienen **interpretación causal** solo bajo supuestos fuertes (ausencia de confusores). Generalmente indican **asociación ajustada**.
+
+# Regresión Logística
+
+## Fundamentos Teóricos
+
+### Modelo Matemático
+
+La regresión logística modela la probabilidad de un evento binario:
+
+$$P(Y=1|X) = \frac{1}{1 + e^{-(\beta_0 + \beta_1X_1 + ... + \beta_pX_p)}}$$
+
+O equivalentemente, usando el **logit** (log-odds):
+
+$$\log\left(\frac{P(Y=1|X)}{1-P(Y=1|X)}\right) = \beta_0 + \beta_1X_1 + ... + \beta_pX_p$$
+
+### Interpretación de Coeficientes
+
+- **Odds Ratio (OR)**: $OR = e^{\beta_j}$
+- Si $\beta_j > 0$: Predictor asociado con aumento en probabilidad
+- Si $\beta_j < 0$: Predictor asociado con disminución en probabilidad
+- $OR = 1$: Sin efecto
+- $OR > 1$: Aumento de odds
+- $OR < 1$: Disminución de odds
+
+### Estimación: Máxima Verosimilitud
+
+Los coeficientes se estiman maximizando la función de verosimilitud:
+
+$$L(\boldsymbol{\beta}) = \prod_{i=1}^{n} P(Y=1|X_i)^{Y_i}[1-P(Y=1|X_i)]^{1-Y_i}$$
+
+No existe solución cerrada; se usa optimización numérica (Newton-Raphson, IRLS).
+
+### Evaluación del Modelo
+
+- **Curva ROC**: Sensibilidad vs (1-Especificidad)
+- **AUC**: Área bajo la curva ROC $(0.5 \leq AUC \leq 1)$
+  - $AUC = 0.5$: Clasificador aleatorio
+  - $AUC = 1.0$: Clasificador perfecto
+  - $AUC > 0.7$: Aceptable en contextos clínicos
+- **Matriz de confusión**: Sensibilidad, Especificidad, VPP, VPN
+- **Prueba de Hosmer-Lemeshow**: Bondad de ajuste
+
+## Aplicación: Predicción de Diabetes
+
+```{r regresion-logistica-diabetes}
+# Cargar datos de diabetes (Pima Indians)
+# Para propósitos educativos, simularemos datos similares
+set.seed(789)
+n <- 400
+
+datos_diabetes <- data.frame(
+  edad = round(rnorm(n, 45, 12)),
+  imc = rnorm(n, 30, 6),
+  glucosa = round(rnorm(n, 120, 30)),
+  presion_arterial = round(rnorm(n, 75, 12)),
+  insulina = round(rgamma(n, 5, 0.05)),
+  antecedentes_fam = factor(sample(c("No", "Sí"), n, replace = TRUE, prob = c(0.6, 0.4)))
+) |>
+  mutate(
+    # Probabilidad real de diabetes
+    prob_diabetes = plogis(-10 + 0.05*edad + 0.15*imc + 0.03*glucosa +
+                           0.02*presion_arterial + 0.001*insulina +
+                           ifelse(antecedentes_fam == "Sí", 1.5, 0)),
+    diabetes = factor(rbinom(n, 1, prob_diabetes), levels = c(0, 1),
+                     labels = c("No", "Sí"))
+  ) |>
+  select(-prob_diabetes)
+
+# Resumen
+cat("=== PREVALENCIA DE DIABETES ===\n")
+table(datos_diabetes$diabetes) |> prop.table() |> round(3)
+
+# División train/test (estratificada)
+set.seed(123)
+indices_train <- createDataPartition(datos_diabetes$diabetes, p = 0.75, list = FALSE)
+train_data <- datos_diabetes[indices_train, ]
+test_data <- datos_diabetes[-indices_train, ]
+
+cat("\nDistribución en train:", table(train_data$diabetes))
+cat("\nDistribución en test:", table(test_data$diabetes))
+
+# Modelo de regresión logística
+modelo_logit <- glm(diabetes ~ edad + imc + glucosa + presion_arterial +
+                                insulina + antecedentes_fam,
+                    data = train_data,
+                    family = binomial(link = "logit"))
+
+summary(modelo_logit)
+
+# Odds Ratios e Intervalos de Confianza
+cat("\n=== ODDS RATIOS (IC 95%) ===\n")
+or_ci <- exp(cbind(OR = coef(modelo_logit), confint(modelo_logit)))
+print(round(or_ci, 3))
+
+# Interpretación
+cat("\nInterpretación ejemplo:\n")
+cat("- IMC: OR =", round(exp(coef(modelo_logit)["imc"]), 3), "\n")
+cat("  Por cada unidad adicional de IMC, los odds de diabetes aumentan en",
+    round((exp(coef(modelo_logit)["imc"]) - 1) * 100, 1), "%\n")
+
+# Predicciones en test
+probabilidades_test <- predict(modelo_logit, test_data, type = "response")
+predicciones_test <- factor(ifelse(probabilidades_test > 0.5, "Sí", "No"),
+                            levels = c("No", "Sí"))
+
+# Matriz de confusión
+cm <- confusionMatrix(predicciones_test, test_data$diabetes, positive = "Sí")
+print(cm)
+
+# Curva ROC
+roc_obj <- roc(test_data$diabetes, probabilidades_test)
+plot(roc_obj, main = "Curva ROC - Predicción de Diabetes",
+     col = "steelblue", lwd = 2, print.auc = TRUE)
+abline(a = 0, b = 1, lty = 2, col = "gray")
+
+cat("\n=== MÉTRICAS DIAGNÓSTICAS ===\n")
+cat("AUC:", round(auc(roc_obj), 4), "\n")
+cat("Sensibilidad:", round(cm$byClass["Sensitivity"], 4), "\n")
+cat("Especificidad:", round(cm$byClass["Specificity"], 4), "\n")
+cat("VPP:", round(cm$byClass["Pos Pred Value"], 4), "\n")
+cat("VPN:", round(cm$byClass["Neg Pred Value"], 4), "\n")
+
+# Punto de corte óptimo (índice de Youden)
+coords_optimo <- coords(roc_obj, "best", ret = c("threshold", "sensitivity", "specificity"))
+cat("\nPunto de corte óptimo:", round(coords_optimo$threshold, 3), "\n")
+cat("Sensibilidad:", round(coords_optimo$sensitivity, 3), "\n")
+cat("Especificidad:", round(coords_optimo$specificity, 3), "\n")
+
+# Calibración del modelo
+library(ResourceSelection)
+hoslem_test <- hoslem.test(as.numeric(train_data$diabetes) - 1,
+                           fitted(modelo_logit), g = 10)
+cat("\nPrueba de Hosmer-Lemeshow:\n")
+cat("Chi-cuadrado =", hoslem_test$statistic, ", p-valor =", hoslem_test$p.value, "\n")
+cat("(p > 0.05 indica buen ajuste)\n")
+```
+
+### Consideraciones Clínicas
+
+En contextos de screening:
+
+- **Alta sensibilidad**: Importante para no perder casos (enfermedades graves)
+- **Alta especificidad**: Importante para evitar falsos positivos (pruebas costosas/invasivas)
+
+El umbral óptimo depende del **contexto clínico** y las consecuencias relativas de falsos positivos vs falsos negativos.
+
+# Árboles de Decisión
+
+## Fundamentos Teóricos
+
+### Estructura
+
+Un árbol de decisión es un modelo jerárquico que particiona recursivamente el espacio de predictores mediante **reglas de decisión**.
+
+Componentes:
+
+- **Nodo raíz**: Contiene todos los datos
+- **Nodos internos**: Puntos de decisión (splits)
+- **Nodos hoja**: Predicción final
+- **Ramas**: Conexiones entre nodos
+
+### Algoritmo de Construcción (CART)
+
+**Classification and Regression Trees** usa particionamiento binario recursivo:
+
+1. Seleccionar la mejor variable y punto de corte
+2. Dividir datos en dos subconjuntos
+3. Repetir recursivamente en cada subconjunto
+4. Detener según criterio (profundidad, nº mínimo de observaciones)
+
+### Criterios de División
+
+**Para clasificación**:
+
+- **Índice de Gini**: $G = \sum_{k=1}^{K} p_k(1-p_k) = 1 - \sum_{k=1}^{K} p_k^2$
+  - Mide "impureza" del nodo
+  - $G = 0$: Nodo puro (todas las observaciones de la misma clase)
+  - $G$ máximo: Distribución uniforme de clases
+
+- **Entropía**: $H = -\sum_{k=1}^{K} p_k \log_2(p_k)$
+  - Mide incertidumbre
+  - Basada en teoría de la información
+
+**Para regresión**:
+
+- **Reducción en SSE**: Suma de cuadrados del error
+
+$$SSE = \sum_{i \in \text{nodo}}(y_i - \bar{y}_{\text{nodo}})^2$$
+
+### Podado (Pruning)
+
+Los árboles tienden al **sobreajuste**. El podado mejora generalización:
+
+- **Pre-pruning**: Detener crecimiento temprano (max_depth, min_samples_split)
+- **Post-pruning**: Crecer árbol completo y luego podar
+  - **Cost-complexity pruning**: Penalizar por complejidad usando parámetro $\alpha$
+
+### Ventajas y Desventajas
+
+**Ventajas**:
+
+- Altamente interpretables (reglas if-then)
+- Manejan variables numéricas y categóricas
+- No requieren normalización
+- Capturan interacciones automáticamente
+- Robustos a outliers
+
+**Desventajas**:
+- Alta varianza (inestables)
+- Propensos a sobreajuste
+- Pueden crear regiones de decisión complejas
+- Sesgados hacia variables con muchos valores
+
+## Aplicación: Diagnóstico de Enfermedad Cardíaca
+
+```{r arboles-cardiaco}
+# Simular datos de enfermedad cardíaca
+set.seed(2024)
+n <- 500
+
+datos_corazon <- data.frame(
+  edad = round(rnorm(n, 54, 9)),
+  sexo = factor(sample(c("M", "F"), n, replace = TRUE)),
+  tipo_dolor = factor(sample(1:4, n, replace = TRUE, prob = c(0.4, 0.3, 0.2, 0.1)),
+                     labels = c("Típico", "Atípico", "No_angina", "Asintomático")),
+  presion_repos = round(rnorm(n, 130, 18)),
+  colesterol = round(rnorm(n, 245, 52)),
+  glucosa = factor(sample(c("Normal", "Elevada"), n, replace = TRUE, prob = c(0.7, 0.3))),
+  fc_maxima = round(rnorm(n, 150, 23)),
+  angina_ejercicio = factor(sample(c("No", "Sí"), n, replace = TRUE, prob = c(0.6, 0.4))),
+  depresion_st = round(rnorm(n, 1, 1.2), 1)
+) |>
+  mutate(
+    depresion_st = pmax(0, depresion_st),
+    prob_enfermedad = plogis(-5 + 0.05*edad +
+                             ifelse(sexo == "M", 0.8, 0) +
+                             ifelse(tipo_dolor == "Asintomático", 1.5, 0) +
+                             0.01*presion_repos + 0.005*colesterol +
+                             ifelse(glucosa == "Elevada", 0.5, 0) -
+                             0.01*fc_maxima +
+                             ifelse(angina_ejercicio == "Sí", 1.2, 0) +
+                             0.3*depresion_st),
+    enfermedad = factor(rbinom(n, 1, prob_enfermedad),
+                       levels = c(0, 1), labels = c("No", "Sí"))
+  ) |>
+  select(-prob_enfermedad)
+
+# Resumen
+cat("=== PREVALENCIA DE ENFERMEDAD CARDÍACA ===\n")
+table(datos_corazon$enfermedad) |> prop.table() |> print()
+
+# División train/test
+set.seed(123)
+indices_train <- createDataPartition(datos_corazon$enfermedad, p = 0.75, list = FALSE)
+train_heart <- datos_corazon[indices_train, ]
+test_heart <- datos_corazon[-indices_train, ]
+
+# Árbol de decisión sin podado
+arbol_completo <- rpart(enfermedad ~ .,
+                        data = train_heart,
+                        method = "class",
+                        control = rpart.control(minsplit = 2, cp = 0))
+
+# Visualizar complejidad
+plotcp(arbol_completo, main = "Error vs Complejidad del Árbol")
+
+# Árbol podado (usando CP óptimo)
+cp_optimo <- arbol_completo$cptable[which.min(arbol_completo$cptable[,"xerror"]), "CP"]
+arbol_podado <- prune(arbol_completo, cp = cp_optimo)
+
+# Visualización del árbol
+rpart.plot(arbol_podado,
+           type = 4,
+           extra = 104,
+           box.palette = "RdYlGn",
+           branch.lty = 3,
+           shadow.col = "gray",
+           nn = TRUE,
+           main = "Árbol de Decisión - Enfermedad Cardíaca")
+
+cat("\n=== REGLAS DEL ÁRBOL ===\n")
+print(arbol_podado)
+
+# Importancia de variables
+importancia_vars <- arbol_podado$variable.importance
+importancia_df <- data.frame(
+  Variable = names(importancia_vars),
+  Importancia = importancia_vars
+) |>
+  arrange(desc(Importancia))
+
+ggplot(importancia_df, aes(x = reorder(Variable, Importancia), y = Importancia)) +
+  geom_col(fill = "steelblue") +
+  coord_flip() +
+  labs(title = "Importancia de Variables en Árbol de Decisión",
+       x = "Variable", y = "Importancia") +
+  theme_minimal()
+
+# Predicciones
+pred_tree_train <- predict(arbol_podado, train_heart, type = "class")
+pred_tree_test <- predict(arbol_podado, test_heart, type = "class")
+
+# Evaluación
+cat("\n=== RENDIMIENTO EN TRAIN ===\n")
+cm_train <- confusionMatrix(pred_tree_train, train_heart$enfermedad, positive = "Sí")
+print(cm_train$overall[c("Accuracy", "Kappa")])
+
+cat("\n=== RENDIMIENTO EN TEST ===\n")
+cm_test <- confusionMatrix(pred_tree_test, test_heart$enfermedad, positive = "Sí")
+print(cm_test)
+
+# Curva ROC
+prob_tree <- predict(arbol_podado, test_heart, type = "prob")[, 2]
+roc_tree <- roc(test_heart$enfermedad, prob_tree)
+plot(roc_tree, main = "Curva ROC - Árbol de Decisión",
+     col = "darkgreen", lwd = 2, print.auc = TRUE)
+
+# Ejemplo de predicción individual
+nuevo_paciente <- data.frame(
+  edad = 60,
+  sexo = "M",
+  tipo_dolor = "Asintomático",
+  presion_repos = 145,
+  colesterol = 280,
+  glucosa = "Elevada",
+  fc_maxima = 130,
+  angina_ejercicio = "Sí",
+  depresion_st = 2.3
+)
+
+prediccion_paciente <- predict(arbol_podado, nuevo_paciente, type = "prob")
+cat("\n=== PREDICCIÓN PARA PACIENTE INDIVIDUAL ===\n")
+cat("Probabilidad de enfermedad:", round(prediccion_paciente[2], 3), "\n")
+cat("Clasificación:", ifelse(prediccion_paciente[2] > 0.5, "Enfermedad", "Sano"), "\n")
+```
+
+### Interpretación Clínica de Árboles
+
+Los árboles proporcionan **reglas de decisión explícitas** que los clínicos pueden seguir. Son especialmente útiles para:
+
+- Crear protocolos de triaje
+- Sistemas de apoyo a decisiones clínicas
+- Identificar subgrupos de pacientes
+- Educación médica (fáciles de explicar)
+
+# Random Forest
+
+## Fundamentos Teóricos
+
+### Concepto de Ensemble Learning
+
+**Ensemble learning** combina múltiples modelos base para crear un meta-modelo más robusto.
+
+**Teorema fundamental**: Si los modelos base son diversos (no correlacionados) y mejores que aleatorio, el ensemble supera a los modelos individuales.
+
+$$\text{Error}_{\text{ensemble}} < \text{Error}_{\text{promedio individual}}$$
+
+### Algoritmo Random Forest
+
+Random Forest (Breiman, 2001) es un ensemble de árboles de decisión que usa:
+
+1. **Bagging** (Bootstrap Aggregating):
+
+   - Crear B muestras bootstrap del conjunto de entrenamiento
+   - Entrenar un árbol en cada muestra
+   - Promedio/votación de predicciones
+
+2. **Random Subspace Method**:
+
+   - En cada split, considerar solo subconjunto aleatorio de $m$ predictores
+   - Típicamente $m = \sqrt{p}$ para clasificación, $m = p/3$ para regresión
+   - Reduce correlación entre árboles
+
+**Algoritmo**:
+
+```
+Para b = 1 hasta B:
+  1. Tomar muestra bootstrap de tamaño n
+  2. Construir árbol de decisión:
+     - En cada nodo, seleccionar m variables aleatoriamente
+     - Elegir mejor split entre estas m variables
+     - No podar el árbol
+  3. Guardar árbol
+
+Predicción:
+  - Clasificación: Voto mayoritario
+  - Regresión: Promedio
+```
+
+### Out-of-Bag (OOB) Error
+
+Cada árbol se entrena con ~63% de datos (bootstrap). El restante ~37% son datos **out-of-bag**.
+
+**OOB error**: Error promedio de cada observación usando solo árboles que no la incluyeron en entrenamiento.
+
+- Estimador honesto de error de generalización
+- Evita necesidad de validación cruzada
+
+### Importancia de Variables
+
+**Mean Decrease in Accuracy (MDA)**:
+
+- Permutar valores de variable $j$ en OOB data
+- Medir disminución en accuracy
+- Mayor disminución = mayor importancia
+
+**Mean Decrease in Gini**:
+
+- Promedio de reducción en Gini al usar variable $j$ para split
+- Suma sobre todos los árboles
+
+### Ventajas y Desventajas
+
+**Ventajas**:
+
+- Alta precisión predictiva
+- Robusto a sobreajuste
+- Maneja datos de alta dimensión
+- Estima importancia de variables
+- Maneja valores faltantes
+- Paralelizable
+
+**Desventajas**:
+
+- Caja negra (menos interpretable que árboles)
+- Computacionalmente costoso
+- Requiere más memoria
+- Peor con datos desbalanceados
+
+## Aplicación: Clasificación de Riesgo Cardiovascular
+
+```{r random-forest-cardio}
+# Usar datos de enfermedad cardíaca previos
+set.seed(2024)
+
+# Entrenar Random Forest
+modelo_rf <- randomForest(enfermedad ~ .,
+                          data = train_heart,
+                          ntree = 500,
+                          mtry = 3,  # sqrt(9) ≈ 3
+                          importance = TRUE,
+                          proximity = TRUE)
+
+print(modelo_rf)
+
+# OOB error
+cat("\n=== ERROR OUT-OF-BAG ===\n")
+cat("OOB Error Rate:", round(modelo_rf$err.rate[500, "OOB"] * 100, 2), "%\n")
+
+# Evolución del error con número de árboles
+plot(modelo_rf, main = "Error vs Número de Árboles en Random Forest")
+legend("topright",
+       legend = c("OOB", "No enfermedad", "Enfermedad"),
+       col = 1:3, lty = 1:3, cex = 0.8)
+
+# Importancia de variables
+importancia_rf <- importance(modelo_rf)
+varImpPlot(modelo_rf,
+           main = "Importancia de Variables - Random Forest",
+           pch = 19,
+           col = "steelblue")
+
+# Importancia ordenada
+imp_df <- data.frame(
+  Variable = rownames(importancia_rf),
+  MDA = importancia_rf[, "MeanDecreaseAccuracy"],
+  MDG = importancia_rf[, "MeanDecreaseGini"]
+) |>
+  arrange(desc(MDA))
+
+print(imp_df)
+
+# Predicciones en test
+pred_rf_test <- predict(modelo_rf, test_heart, type = "class")
+prob_rf_test <- predict(modelo_rf, test_heart, type = "prob")[, 2]
+
+# Evaluación
+cat("\n=== EVALUACIÓN EN TEST SET ===\n")
+cm_rf <- confusionMatrix(pred_rf_test, test_heart$enfermedad, positive = "Sí")
+print(cm_rf)
+
+# Curva ROC
+roc_rf <- roc(test_heart$enfermedad, prob_rf_test)
+plot(roc_rf, main = "Curva ROC - Random Forest",
+     col = "darkred", lwd = 2, print.auc = TRUE)
+
+# Comparación: Árbol único vs Random Forest
+cat("\n=== COMPARACIÓN: ÁRBOL vs RANDOM FOREST ===\n")
+cat("Árbol único - Accuracy:", round(cm_test$overall["Accuracy"], 4),
+    ", AUC:", round(auc(roc_tree), 4), "\n")
+cat("Random Forest - Accuracy:", round(cm_rf$overall["Accuracy"], 4),
+    ", AUC:", round(auc(roc_rf), 4), "\n")
+
+# Optimización de hiperparámetros (número de variables por split)
+cat("\n=== OPTIMIZACIÓN DE HIPERPARÁMETROS ===\n")
+tuneos <- tuneRF(train_heart[, -ncol(train_heart)],
+                 train_heart$enfermedad,
+                 ntreeTry = 500,
+                 stepFactor = 1.5,
+                 improve = 0.01,
+                 trace = TRUE,
+                 plot = TRUE,
+                 doBest = FALSE)
+
+# Matriz de proximidad (similitud entre observaciones)
+# Útil para identificar outliers o clusters
+dist_rf <- dist(1 - modelo_rf$proximity)
+mds_rf <- cmdscale(dist_rf)
+
+plot(mds_rf, col = as.numeric(train_heart$enfermedad) + 1,
+     pch = 19, main = "MDS de Proximidad RF",
+     xlab = "Dimensión 1", ylab = "Dimensión 2")
+legend("topright", legend = c("No enfermedad", "Enfermedad"),
+       col = 1:2, pch = 19)
+
+# Predicción con incertidumbre para un paciente de ejemplo
+# Crear paciente con la estructura correcta (usar los mismos niveles de factores)
+paciente_rf <- data.frame(
+  edad = 60,
+  sexo = factor("M", levels = levels(train_heart$sexo)),
+  tipo_dolor = factor("Asintomático", levels = levels(train_heart$tipo_dolor)),
+  presion_repos = 145,
+  colesterol = 280,
+  glucosa = factor("Elevada", levels = levels(train_heart$glucosa)),
+  fc_maxima = 130,
+  angina_ejercicio = factor("Sí", levels = levels(train_heart$angina_ejercicio)),
+  depresion_st = 2.3
+)
+
+# Predicción con todos los árboles
+pred_individual <- predict(modelo_rf, paciente_rf, predict.all = TRUE)
+probs_individual <- pred_individual$individual
+
+cat("\n=== PREDICCIÓN CON INCERTIDUMBRE ===\n")
+cat("Proporción de árboles que predicen enfermedad:",
+    mean(probs_individual == "Sí"), "\n")
+cat("Consenso: ", round(mean(probs_individual == "Sí") * 100, 1), "% de los árboles\n", sep = "")
+```
+
+### Consideraciones para Datos Médicos
+
+En aplicaciones médicas:
+
+- **Datos desbalanceados**: Usar `sampsize` o SMOTE
+- **Interpretabilidad**: Combinar RF con análisis SHAP/LIME
+- **Validación externa**: Crucial para generalización
+- **Estabilidad**: Reportar intervalos de confianza
+
+# Support Vector Machines (SVM)
+
+## Fundamentos Teóricos
+
+### Concepto Geométrico
+
+SVM busca el **hiperplano óptimo** que separa clases con el **margen máximo**.
+
+**Hiperplano**: $\mathbf{w}^T\mathbf{x} + b = 0$
+
+**Margen**: Distancia del hiperplano a los puntos más cercanos (**vectores de soporte**)
+
+### SVM Lineal (Caso Separable)
+
+Para datos linealmente separables, queremos maximizar el margen $M$:
+
+$$\max_{\mathbf{w}, b} M$$
+$$\text{sujeto a } y_i(\mathbf{w}^T\mathbf{x}_i + b) \geq M, \quad \forall i$$
+
+Equivalentemente (formulación dual):
+
+$$\min_{\mathbf{w}} \frac{1}{2}||\mathbf{w}||^2$$
+$$\text{sujeto a } y_i(\mathbf{w}^T\mathbf{x}_i + b) \geq 1, \quad \forall i$$
+
+### SVM de Margen Blando (Caso No Separable)
+
+Permite errores de clasificación introduciendo variables de holgura $\xi_i$:
+
+$$\min_{\mathbf{w}, b, \boldsymbol{\xi}} \frac{1}{2}||\mathbf{w}||^2 + C\sum_{i=1}^{n}\xi_i$$
+$$\text{sujeto a } y_i(\mathbf{w}^T\mathbf{x}_i + b) \geq 1 - \xi_i, \quad \xi_i \geq 0$$
+
+- **C**: Parámetro de regularización
+  - $C$ grande: Margen estrecho, pocos errores (posible sobreajuste)
+  - $C$ pequeño: Margen amplio, más errores (posible subajuste)
+
+### Kernel Trick
+
+Para datos no linealmente separables, mapear a espacio de mayor dimensión:
+
+$$\phi: \mathbb{R}^p \rightarrow \mathbb{R}^q, \quad q >> p$$
+
+**Kernel** $K(\mathbf{x}_i, \mathbf{x}_j) = \langle\phi(\mathbf{x}_i), \phi(\mathbf{x}_j)\rangle$: Producto interno en espacio transformado sin calcular $\phi$ explícitamente.
+
+**Kernels comunes**:
+
+1. **Lineal**: $K(\mathbf{x}_i, \mathbf{x}_j) = \mathbf{x}_i^T\mathbf{x}_j$
+
+2. **Polinomial**: $K(\mathbf{x}_i, \mathbf{x}_j) = (\gamma\mathbf{x}_i^T\mathbf{x}_j + r)^d$
+
+3. **RBF (Gaussian)**: $K(\mathbf{x}_i, \mathbf{x}_j) = \exp(-\gamma||\mathbf{x}_i - \mathbf{x}_j||^2)$
+   - $\gamma$ controla "suavidad" de la frontera
+   - $\gamma$ grande: Frontera compleja (sobreajuste)
+   - $\gamma$ pequeño: Frontera suave (subajuste)
+
+4. **Sigmoide**: $K(\mathbf{x}_i, \mathbf{x}_j) = \tanh(\gamma\mathbf{x}_i^T\mathbf{x}_j + r)$
+
+### Ventajas y Desventajas
+
+**Ventajas**:
+
+- Efectivo en espacios de alta dimensión
+- Robusto cuando #dimensiones > #observaciones
+- Memoria eficiente (solo vectores de soporte)
+- Versátil (diferentes kernels)
+
+**Desventajas**:
+
+- No probabilidades directas
+- Sensible a escala de datos (normalización crucial)
+- Selección de kernel e hiperparámetros complicada
+- Costoso computacionalmente para grandes n
+
+## Aplicación: Clasificación de Cáncer de Mama
+
+```{r svm-cancer}
+# Simular datos de características tumorales
+set.seed(2025)
+n <- 300
+
+datos_cancer <- data.frame(
+  radio_medio = rnorm(n, 14, 3.5),
+  textura_media = rnorm(n, 19, 4.3),
+  perimetro_medio = rnorm(n, 92, 24),
+  area_media = rnorm(n, 654, 351),
+  suavidad_media = rnorm(n, 0.096, 0.014),
+  compacidad_media = rnorm(n, 0.104, 0.053),
+  concavidad_media = rnorm(n, 0.089, 0.080),
+  simetria_media = rnorm(n, 0.181, 0.027)
+) |>
+  mutate(
+    puntuacion = 0.3*scale(radio_medio) + 0.25*scale(textura_media) +
+                  0.2*scale(area_media) + 0.15*scale(concavidad_media) +
+                  0.1*scale(compacidad_media),
+    diagnostico = factor(ifelse(puntuacion > 0.3, "Maligno", "Benigno"))
+  ) |>
+  select(-puntuacion)
+
+# Prevalencia
+cat("=== DISTRIBUCIÓN DE DIAGNÓSTICOS ===\n")
+table(datos_cancer$diagnostico) |> prop.table() |> print()
+
+# División train/test
+indices_train <- createDataPartition(datos_cancer$diagnostico, p = 0.75, list = FALSE)
+train_cancer <- datos_cancer[indices_train, ]
+test_cancer <- datos_cancer[-indices_train, ]
+
+# Preprocesamiento: Normalización (CRUCIAL para SVM)
+preproc <- preProcess(train_cancer[, -ncol(train_cancer)],
+                      method = c("center", "scale"))
+train_cancer_norm <- predict(preproc, train_cancer)
+test_cancer_norm <- predict(preproc, test_cancer)
+
+# SVM con kernel lineal
+svm_lineal <- svm(diagnostico ~ .,
+                  data = train_cancer_norm,
+                  kernel = "linear",
+                  cost = 1,
+                  scale = FALSE)  # Ya normalizado
+
+cat("\n=== SVM LINEAL ===\n")
+summary(svm_lineal)
+cat("Número de vectores de soporte:", sum(svm_lineal$nSV), "\n")
+
+# Predicción
+pred_svm_lineal <- predict(svm_lineal, test_cancer_norm)
+cm_svm_lineal <- confusionMatrix(pred_svm_lineal, test_cancer$diagnostico,
+                                 positive = "Maligno")
+print(cm_svm_lineal)
+
+# SVM con kernel RBF
+svm_rbf <- svm(diagnostico ~ .,
+               data = train_cancer_norm,
+               kernel = "radial",
+               cost = 10,
+               gamma = 0.1,
+               scale = FALSE,
+               probability = TRUE)  # Para obtener probabilidades
+
+cat("\n=== SVM RBF ===\n")
+summary(svm_rbf)
+
+pred_svm_rbf <- predict(svm_rbf, test_cancer_norm)
+cm_svm_rbf <- confusionMatrix(pred_svm_rbf, test_cancer$diagnostico,
+                              positive = "Maligno")
+print(cm_svm_rbf)
+
+# Optimización de hiperparámetros con Grid Search
+cat("\n=== OPTIMIZACIÓN DE HIPERPARÁMETROS ===\n")
+tune_result <- tune.svm(diagnostico ~ .,
+                        data = train_cancer_norm,
+                        kernel = "radial",
+                        cost = c(0.1, 1, 10, 100),
+                        gamma = c(0.01, 0.1, 1, 10),
+                        probability = TRUE)  # Añadir para obtener probabilidades
+
+print(tune_result)
+
+# Mejor modelo - re-entrenar con probability = TRUE
+mejor_svm <- svm(diagnostico ~ .,
+                 data = train_cancer_norm,
+                 kernel = "radial",
+                 cost = tune_result$best.parameters$cost,
+                 gamma = tune_result$best.parameters$gamma,
+                 scale = FALSE,
+                 probability = TRUE)
+
+pred_mejor_svm <- predict(mejor_svm, test_cancer_norm)
+
+cm_mejor <- confusionMatrix(pred_mejor_svm, test_cancer$diagnostico,
+                           positive = "Maligno")
+
+cat("\n=== MEJOR MODELO SVM ===\n")
+print(cm_mejor)
+
+# Curva ROC
+prob_svm <- attr(predict(mejor_svm, test_cancer_norm, probability = TRUE),
+                "probabilities")[, "Maligno"]
+roc_svm <- roc(test_cancer$diagnostico, prob_svm)
+
+plot(roc_svm, main = "Curva ROC - SVM",
+     col = "purple", lwd = 2, print.auc = TRUE)
+
+# Visualización 2D (usando dos primeras variables)
+plot(mejor_svm, train_cancer_norm,
+     radio_medio ~ textura_media,
+     main = "Límites de Decisión SVM",
+     col = c("lightblue", "pink"),
+     svSymbol = 4,
+     dataSymbol = 19)
+
+# Comparación de modelos
+cat("\n=== COMPARACIÓN DE KERNELS ===\n")
+cat("Kernel Lineal - Accuracy:", round(cm_svm_lineal$overall["Accuracy"], 4), "\n")
+cat("Kernel RBF - Accuracy:", round(cm_svm_rbf$overall["Accuracy"], 4), "\n")
+cat("Mejor SVM - Accuracy:", round(cm_mejor$overall["Accuracy"], 4),
+    ", AUC:", round(auc(roc_svm), 4), "\n")
+```
+
+### Uso Clínico de SVM
+
+SVM es especialmente útil en:
+
+- **Genómica**: Clasificación de subtipos de cáncer con miles de genes
+- **Imágenes médicas**: Segmentación y clasificación
+- **Proteómica**: Identificación de biomarcadores
+- **Datos de alta dimensión**: Donde p >> n
+
+# K-Nearest Neighbors (KNN)
+
+## Fundamentos Teóricos
+
+### Algoritmo
+
+KNN es un método **no paramétrico** y de **aprendizaje perezoso** (lazy learning):
+
+**No paramétrico**: No asume distribución de datos
+**Lazy**: No hay fase de entrenamiento; toda computación en predicción
+
+**Algoritmo de clasificación**:
+
+1. Dado un punto nuevo $\mathbf{x}_0$
+2. Encontrar los k puntos de entrenamiento más cercanos a $\mathbf{x}_0$
+3. Clasificar $\mathbf{x}_0$ según voto mayoritario de estos k vecinos
+
+$$\hat{y}_0 = \text{moda}\{y_i : \mathbf{x}_i \in N_k(\mathbf{x}_0)\}$$
+
+**Algoritmo de regresión**:
+
+Promediar valores de k vecinos:
+
+$$\hat{y}_0 = \frac{1}{k}\sum_{\mathbf{x}_i \in N_k(\mathbf{x}_0)} y_i$$
+
+### Medidas de Distancia
+
+**Distancia Euclidiana**:
+$$d(\mathbf{x}_i, \mathbf{x}_j) = \sqrt{\sum_{l=1}^{p}(x_{il} - x_{jl})^2}$$
+
+**Distancia de Manhattan**:
+$$d(\mathbf{x}_i, \mathbf{x}_j) = \sum_{l=1}^{p}|x_{il} - x_{jl}|$$
+
+**Distancia de Minkowski** (generalización):
+$$d(\mathbf{x}_i, \mathbf{x}_j) = \left(\sum_{l=1}^{p}|x_{il} - x_{jl}|^q\right)^{1/q}$$
+
+### Selección de k
+
+- **k pequeño** (ej. k=1): Alta varianza, bajo sesgo, sensible a ruido, sobreajuste
+- **k grande**: Baja varianza, alto sesgo, frontera suave, subajuste
+- **Regla empírica**: $k = \sqrt{n}$ o usar validación cruzada
+
+### Sesgo-Varianza Trade-off
+
+$$\text{Error esperado} = \text{Sesgo}^2 + \text{Varianza} + \text{Error irreducible}$$
+
+KNN permite controlar este balance mediante k.
+
+### Importancia de Normalización
+
+KNN es **sensible a escalas**. Variables con rangos grandes dominan distancias.
+
+**Ejemplo**:
+
+- Variable 1: Edad (20-80)
+- Variable 2: Presión arterial (80-180)
+- Variable 3: Colesterol (150-300)
+
+Sin normalización, colesterol domina. **Solución**: Estandarizar (z-score) o normalizar (min-max).
+
+### Maldición de la Dimensionalidad
+
+En alta dimensión, todos los puntos están lejos entre sí. Distancias pierden significado.
+
+**Implicación**: KNN funciona mejor en baja dimensión (p < 20). Para alta dimensión, usar reducción dimensional (PCA) primero.
+
+### Ventajas y Desventajas
+
+**Ventajas**:
+
+- Simple, intuitivo
+- No requiere entrenamiento
+- No asume forma de frontera
+- Naturalmente multiclase
+- Proporciona probabilidades
+
+**Desventajas**:
+
+- Lento en predicción (O(n) por predicción)
+- Requiere mucha memoria (almacenar todos los datos)
+- Sensible a escala y variables irrelevantes
+- Pobre en alta dimensión
+- No interpreta relaciones
+
+## Aplicación: Predicción de Readmisión Hospitalaria
+
+```{r knn-readmision}
+# Simular datos de readmisión hospitalaria
+set.seed(3030)
+n <- 400
+
+datos_readmision <- data.frame(
+  edad = round(rnorm(n, 65, 15)),
+  dias_estancia = round(rgamma(n, 3, 0.4)),
+  num_medicamentos = round(rnorm(n, 15, 8)),
+  num_procedimientos = round(rpois(n, 2)),
+  num_comorbilidades = round(rpois(n, 3)),
+  num_visitas_emergencia = round(rpois(n, 1.5)),
+  glucosa_nivel = round(rnorm(n, 140, 40)),
+  indice_charlson = round(rnorm(n, 4, 2))
+) |>
+  mutate(
+    puntuacion_riesgo = scale(edad) + scale(dias_estancia) +
+                       scale(num_medicamentos) + scale(num_comorbilidades) +
+                       scale(num_visitas_emergencia) + scale(indice_charlson),
+    readmision = factor(ifelse(puntuacion_riesgo > 1, "Sí", "No"))
+  ) |>
+  select(-puntuacion_riesgo)
+
+# Tasa de readmisión
+cat("=== TASA DE READMISIÓN ===\n")
+table(datos_readmision$readmision) |> prop.table() |> print()
+
+# División train/test
+indices_train <- createDataPartition(datos_readmision$readmision, p = 0.75, list = FALSE)
+train_readmit <- datos_readmision[indices_train, ]
+test_readmit <- datos_readmision[-indices_train, ]
+
+# Separar predictores y respuesta
+train_x <- train_readmit[, -ncol(train_readmit)]
+train_y <- train_readmit$readmision
+test_x <- test_readmit[, -ncol(test_readmit)]
+test_y <- test_readmit$readmision
+
+# CRUCIAL: Normalizar datos
+preproc_knn <- preProcess(train_x, method = c("center", "scale"))
+train_x_norm <- predict(preproc_knn, train_x)
+test_x_norm <- predict(preproc_knn, test_x)
+
+# Comparación: KNN sin normalizar vs normalizado
+cat("\n=== IMPACTO DE LA NORMALIZACIÓN ===\n")
+
+# Sin normalizar (k=5)
+pred_knn_sin_norm <- knn(train = train_x, test = test_x,
+                         cl = train_y, k = 5)
+acc_sin_norm <- mean(pred_knn_sin_norm == test_y)
+
+# Con normalización (k=5)
+pred_knn_con_norm <- knn(train = train_x_norm, test = test_x_norm,
+                         cl = train_y, k = 5)
+acc_con_norm <- mean(pred_knn_con_norm == test_y)
+
+cat("Accuracy sin normalizar:", round(acc_sin_norm, 4), "\n")
+cat("Accuracy con normalización:", round(acc_con_norm, 4), "\n")
+
+# Búsqueda de k óptimo
+cat("\n=== BÚSQUEDA DE K ÓPTIMO ===\n")
+k_values <- seq(1, 50, by = 2)
+resultados_k <- data.frame(k = integer(),
+                          accuracy_train = numeric(),
+                          accuracy_test = numeric())
+
+for(k_val in k_values) {
+  # Train accuracy
+  pred_train <- knn(train = train_x_norm, test = train_x_norm,
+                    cl = train_y, k = k_val)
+  acc_train <- mean(pred_train == train_y)
+
+  # Test accuracy
+  pred_test <- knn(train = train_x_norm, test = test_x_norm,
+                   cl = train_y, k = k_val)
+  acc_test <- mean(pred_test == test_y)
+
+  resultados_k <- rbind(resultados_k,
+                       data.frame(k = k_val,
+                                 accuracy_train = acc_train,
+                                 accuracy_test = acc_test))
+}
+
+# Visualización
+resultados_k_long <- resultados_k |>
+  pivot_longer(cols = c("accuracy_train", "accuracy_test"),
+               names_to = "Conjunto", values_to = "Accuracy") |>
+  mutate(Conjunto = ifelse(Conjunto == "accuracy_train", "Train", "Test"))
+
+ggplot(resultados_k_long, aes(x = k, y = Accuracy, color = Conjunto)) +
+  geom_line(size = 1) +
+  geom_point(size = 2) +
+  scale_color_manual(values = c("Train" = "steelblue", "Test" = "darkred")) +
+  labs(title = "Accuracy vs Número de Vecinos (k)",
+       subtitle = "Train vs Test - Detección de Sobreajuste",
+       x = "k (Número de Vecinos)",
+       y = "Accuracy") +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "bottom")
+
+# K óptimo (maximiza accuracy en test)
+k_optimo <- resultados_k$k[which.max(resultados_k$accuracy_test)]
+cat("k óptimo:", k_optimo, "\n")
+cat("Accuracy máximo en test:", max(resultados_k$accuracy_test), "\n")
+
+# Modelo final con k óptimo
+pred_knn_final <- knn(train = train_x_norm, test = test_x_norm,
+                      cl = train_y, k = k_optimo, prob = TRUE)
+
+# Evaluación
+cm_knn <- confusionMatrix(pred_knn_final, test_y, positive = "Sí")
+print(cm_knn)
+
+# Probabilidades (KNN proporciona proporción de vecinos de cada clase)
+probs_knn <- attr(pred_knn_final, "prob")
+# Ajustar para que sean probabilidades de la clase positiva
+probs_knn_ajust <- ifelse(pred_knn_final == "Sí", probs_knn, 1 - probs_knn)
+
+# Curva ROC
+roc_knn <- roc(test_y, probs_knn_ajust)
+plot(roc_knn, main = "Curva ROC - KNN",
+     col = "darkorange", lwd = 2, print.auc = TRUE)
+
+# Comparación con diferentes distancias (usando caret)
+ctrl <- trainControl(method = "cv", number = 10)
+
+modelo_knn_caret <- train(readmision ~ .,
+                          data = train_readmit,
+                          method = "knn",
+                          trControl = ctrl,
+                          preProcess = c("center", "scale"),
+                          tuneGrid = data.frame(k = seq(1, 30, by = 2)))
+
+plot(modelo_knn_caret, main = "Validación Cruzada - KNN")
+print(modelo_knn_caret$bestTune)
+
+# Predicción para paciente individual
+nuevo_paciente_readmit <- data.frame(
+  edad = 72,
+  dias_estancia = 8,
+  num_medicamentos = 20,
+  num_procedimientos = 3,
+  num_comorbilidades = 5,
+  num_visitas_emergencia = 2,
+  glucosa_nivel = 180,
+  indice_charlson = 6
+)
+
+nuevo_paciente_norm <- predict(preproc_knn, nuevo_paciente_readmit)
+pred_nuevo <- knn(train = train_x_norm, test = nuevo_paciente_norm,
+                  cl = train_y, k = k_optimo, prob = TRUE)
+
+cat("\n=== PREDICCIÓN INDIVIDUAL ===\n")
+cat("Predicción:", as.character(pred_nuevo), "\n")
+cat("Confianza:", attr(pred_nuevo, "prob"), "\n")
+```
+
+### Consideraciones Clínicas de KNN
+
+- **Interpretabilidad limitada**: No proporciona insights sobre qué variables importan
+- **Útil para baseline**: Comparar modelos más complejos
+- **Sensible a calidad de datos**: Requiere limpieza y preprocesamiento cuidadoso
+- **Local**: Decisiones basadas solo en vecindad, no patrones globales
+
+# K-Means Clustering
+
+## Fundamentos Teóricos
+
+### Concepto
+
+K-Means es un algoritmo de **clustering particional** que agrupa observaciones en k clusters basándose en similitud.
+
+**Objetivo**: Minimizar la varianza intra-cluster (within-cluster sum of squares, WCSS):
+
+$$\min_{\{C_1, ..., C_k\}} \sum_{k=1}^{K}\sum_{i \in C_k}||\mathbf{x}_i - \boldsymbol{\mu}_k||^2$$
+
+donde $\boldsymbol{\mu}_k = \frac{1}{|C_k|}\sum_{i \in C_k}\mathbf{x}_i$ es el centroide del cluster k.
+
+### Algoritmo de Lloyd
+
+**Algoritmo iterativo**:
+
+1. **Inicialización**: Seleccionar k centroides aleatoriamente
+2. **Asignación**: Asignar cada observación al centroide más cercano
+   $$C_k = \{i : ||\mathbf{x}_i - \boldsymbol{\mu}_k|| \leq ||\mathbf{x}_i - \boldsymbol{\mu}_j||, \forall j\}$$
+3. **Actualización**: Recalcular centroides
+   $$\boldsymbol{\mu}_k = \frac{1}{|C_k|}\sum_{i \in C_k}\mathbf{x}_i$$
+4. Repetir 2-3 hasta convergencia
+
+**Convergencia**: Garantizada (WCSS decrece monotónicamente), pero a **mínimo local**.
+
+**Solución**: Ejecutar múltiples veces con diferentes inicializaciones (parámetro `nstart`).
+
+### Selección de k
+
+No hay método definitivo, se usan heurísticas:
+
+1. **Método del codo** (Elbow method):
+
+   - Graficar WCSS vs k
+   - Buscar "codo" donde ganancia marginal disminuye
+
+2. **Silhouette Score**:
+
+   - Mide qué tan similar es una observación a su cluster vs otros
+   - $s_i = \frac{b_i - a_i}{\max(a_i, b_i)}$ donde:
+     - $a_i$: Distancia promedio intra-cluster
+     - $b_i$: Distancia promedio al cluster más cercano
+   - $-1 \leq s_i \leq 1$; valores altos = buen clustering
+
+3. **Gap Statistic**:
+
+   - Compara WCSS con distribución nula (datos aleatorios)
+   - Seleccionar k que maximiza gap
+
+### K-Means++
+
+Mejora la inicialización para evitar malos mínimos locales:
+1. Seleccionar primer centroide aleatoriamente
+2. Para cada centroide subsecuente, seleccionar con probabilidad proporcional a distancia al cuadrado del centroide más cercano
+3. Continuar algoritmo estándar
+
+### Limitaciones
+
+- **Requiere especificar k** a priori
+- **Sensible a inicialización** (mínimos locales)
+- **Asume clusters esféricos** de tamaño similar
+- **Sensible a escala** (requiere normalización)
+- **Sensible a outliers** (usa distancia euclidiana)
+- **Solo variables numéricas**
+
+### Alternativas
+
+- **K-Medoids (PAM)**: Robusto a outliers (usa observaciones como centros)
+- **Hierarchical Clustering**: No requiere especificar k
+- **DBSCAN**: Detecta clusters de forma arbitraria y outliers
+- **Gaussian Mixture Models**: Clustering probabilístico
+
+## Aplicación: Identificación de Subgrupos de Pacientes Diabéticos
+
+```{r kmeans-diabetes}
+# Simular datos de pacientes diabéticos con perfiles distintos
+set.seed(4040)
+n <- 300
+
+# Crear subgrupos reales (para validar clustering)
+subgrupo <- sample(1:3, n, replace = TRUE)
+
+datos_perfil <- data.frame(
+  hba1c = case_when(
+    subgrupo == 1 ~ rnorm(n, 6.5, 0.8),   # Control bueno
+    subgrupo == 2 ~ rnorm(n, 8.5, 0.9),   # Control moderado
+    subgrupo == 3 ~ rnorm(n, 10.5, 1.2)   # Control pobre
+  ),
+  glucosa_ayunas = case_when(
+    subgrupo == 1 ~ rnorm(n, 110, 20),
+    subgrupo == 2 ~ rnorm(n, 150, 25),
+    subgrupo == 3 ~ rnorm(n, 200, 35)
+  ),
+  imc = case_when(
+    subgrupo == 1 ~ rnorm(n, 25, 3),
+    subgrupo == 2 ~ rnorm(n, 30, 4),
+    subgrupo == 3 ~ rnorm(n, 35, 5)
+  ),
+  presion_sistolica = case_when(
+    subgrupo == 1 ~ rnorm(n, 120, 10),
+    subgrupo == 2 ~ rnorm(n, 135, 12),
+    subgrupo == 3 ~ rnorm(n, 150, 15)
+  ),
+  colesterol_ldl = case_when(
+    subgrupo == 1 ~ rnorm(n, 100, 20),
+    subgrupo == 2 ~ rnorm(n, 130, 25),
+    subgrupo == 3 ~ rnorm(n, 160, 30)
+  ),
+  trigliceridos = case_when(
+    subgrupo == 1 ~ rnorm(n, 120, 30),
+    subgrupo == 2 ~ rnorm(n, 180, 40),
+    subgrupo == 3 ~ rnorm(n, 250, 50)
+  ),
+  años_diabetes = case_when(
+    subgrupo == 1 ~ round(runif(n, 1, 5)),
+    subgrupo == 2 ~ round(runif(n, 5, 12)),
+    subgrupo == 3 ~ round(runif(n, 10, 20))
+  )
+) |>
+  mutate(across(where(is.numeric), ~pmax(.x, 0)))  # Eliminar valores negativos
+
+# Agregar subgrupo real (solo para validación)
+datos_perfil$subgrupo_real <- factor(subgrupo,
+                                     labels = c("Buen_Control", "Control_Moderado", "Control_Pobre"))
+
+# Estadísticas descriptivas por subgrupo real
+cat("=== CARACTERÍSTICAS POR SUBGRUPO REAL ===\n")
+datos_perfil |>
+  group_by(subgrupo_real) |>
+  summarise(
+    n = n(),
+    HbA1c_media = mean(hba1c),
+    IMC_medio = mean(imc),
+    Glucosa_media = mean(glucosa_ayunas)
+  ) |>
+  print()
+
+# Preparar datos para clustering (excluir subgrupo real)
+datos_clustering <- datos_perfil |> select(-subgrupo_real)
+
+# CRUCIAL: Normalizar datos
+datos_scaled <- scale(datos_clustering)
+
+# Método del codo
+set.seed(123)
+wss <- numeric(10)
+for(k in 1:10) {
+  km <- kmeans(datos_scaled, centers = k, nstart = 25)
+  wss[k] <- km$tot.withinss
+}
+
+# Visualizar método del codo
+ggplot(data.frame(k = 1:10, WSS = wss), aes(x = k, y = WSS)) +
+  geom_line(color = "steelblue", size = 1) +
+  geom_point(color = "darkred", size = 3) +
+  geom_vline(xintercept = 3, linetype = "dashed", color = "red") +
+  labs(title = "Método del Codo - Selección de k",
+       x = "Número de Clusters (k)",
+       y = "Within-Cluster Sum of Squares") +
+  scale_x_continuous(breaks = 1:10) +
+  theme_minimal(base_size = 12)
+
+# Silhouette method
+fviz_nbclust(datos_scaled, kmeans, method = "silhouette", k.max = 10) +
+  labs(title = "Método Silhouette - Selección de k") +
+  theme_minimal()
+
+# Gap statistic (más robusto pero computacionalmente costoso)
+# gap_stat <- clusGap(datos_scaled, FUN = kmeans, nstart = 25, K.max = 10, B = 50)
+# fviz_gap_stat(gap_stat)
+
+# K-means con k=3 (sugerido por métodos)
+set.seed(123)
+kmeans_final <- kmeans(datos_scaled, centers = 3, nstart = 50, iter.max = 100)
+
+cat("\n=== RESULTADOS K-MEANS (k=3) ===\n")
+print(kmeans_final)
+
+# Agregar clusters al dataset original
+datos_perfil$cluster_kmeans <- factor(kmeans_final$cluster)
+
+# Tamaño de clusters
+cat("\nTamaño de clusters:\n")
+table(datos_perfil$cluster_kmeans) |> print()
+
+# Visualización: PCA para reducir a 2D
+fviz_cluster(kmeans_final,
+             data = datos_scaled,
+             palette = c("#E74C3C", "#3498DB", "#2ECC71"),
+             geom = "point",
+             ellipse.type = "convex",
+             ggtheme = theme_minimal(),
+             main = "K-Means Clustering - Perfiles de Pacientes Diabéticos")
+
+# Perfiles de cada cluster
+cat("\n=== PERFILES DE CLUSTERS ===\n")
+perfiles_clusters <- datos_perfil |>
+  group_by(cluster_kmeans) |>
+  summarise(
+    n_pacientes = n(),
+    HbA1c_media = mean(hba1c),
+    Glucosa_media = mean(glucosa_ayunas),
+    IMC_medio = mean(imc),
+    Presion_media = mean(presion_sistolica),
+    LDL_medio = mean(colesterol_ldl),
+    Trigliceridos_medio = mean(trigliceridos),
+    Años_diabetes_medio = mean(años_diabetes)
+  )
+
+print(perfiles_clusters)
+
+# Visualización de perfiles
+perfiles_long <- perfiles_clusters |>
+  select(-n_pacientes) |>
+  pivot_longer(cols = -cluster_kmeans, names_to = "Variable", values_to = "Valor") |>
+  group_by(Variable) |>
+  mutate(Valor_norm = scale(Valor)) |>
+  ungroup()
+
+ggplot(perfiles_long, aes(x = Variable, y = Valor_norm, color = cluster_kmeans, group = cluster_kmeans)) +
+  geom_line(size = 1) +
+  geom_point(size = 3) +
+  labs(title = "Perfiles de Clusters (Valores Normalizados)",
+       y = "Valor Normalizado",
+       color = "Cluster") +
+  theme_minimal(base_size = 12) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+# Comparación con subgrupos reales
+cat("\n=== COMPARACIÓN CON SUBGRUPOS REALES ===\n")
+tabla_contingencia <- table(datos_perfil$cluster_kmeans, datos_perfil$subgrupo_real)
+print(tabla_contingencia)
+
+# Adjusted Rand Index (mide concordancia)
+library(mclust)
+ari <- adjustedRandIndex(datos_perfil$cluster_kmeans, datos_perfil$subgrupo_real)
+cat("\nAdjusted Rand Index:", round(ari, 3), "\n")
+cat("(1 = perfecto, 0 = aleatorio)\n")
+
+# Silhouette plot (calidad de clustering)
+sil <- silhouette(as.numeric(datos_perfil$cluster_kmeans), dist(datos_scaled))
+fviz_silhouette(sil, palette = c("#E74C3C", "#3498DB", "#2ECC71")) +
+  labs(title = "Silhouette Plot - Calidad del Clustering")
+
+cat("\nPromedio Silhouette Width:", round(mean(sil[, 3]), 3), "\n")
+
+# Identificar características distintivas de cada cluster
+cat("\n=== CARACTERÍSTICAS DISTINTIVAS ===\n")
+centroides_originales <- datos_perfil |>
+  select(-subgrupo_real, -cluster_kmeans) |>
+  mutate(cluster = datos_perfil$cluster_kmeans) |>
+  group_by(cluster) |>
+  summarise(across(everything(), mean))
+
+print(centroides_originales)
+
+# Interpretación clínica
+cat("\n=== INTERPRETACIÓN CLÍNICA SUGERIDA ===\n")
+cat("Cluster 1:",
+    ifelse(perfiles_clusters$HbA1c_media[1] < 7, "Buen control",
+    ifelse(perfiles_clusters$HbA1c_media[1] < 9, "Control moderado", "Control pobre")), "\n")
+cat("Cluster 2:",
+    ifelse(perfiles_clusters$HbA1c_media[2] < 7, "Buen control",
+    ifelse(perfiles_clusters$HbA1c_media[2] < 9, "Control moderado", "Control pobre")), "\n")
+cat("Cluster 3:",
+    ifelse(perfiles_clusters$HbA1c_media[3] < 7, "Buen control",
+    ifelse(perfiles_clusters$HbA1c_media[3] < 9, "Control moderado", "Control pobre")), "\n")
+```
+
+### Aplicaciones Clínicas de Clustering
+
+1. **Medicina personalizada**: Estratificar pacientes para tratamientos específicos
+2. **Identificación de fenotipos**: Descubrir subtipos de enfermedad
+3. **Optimización de recursos**: Asignar recursos según perfil de riesgo
+4. **Análisis exploratorio**: Generar hipótesis sobre patrones no conocidos
+5. **Segmentación de pacientes**: Marketing de salud, programas preventivos
+
+**Importante**: Clustering es **exploratorio**. Requiere validación clínica y biológica de clusters.
+
+# Análisis de Componentes Principales (PCA)
+
+## Fundamentos Teóricos
+
+### Motivación
+
+En salud, frecuentemente tenemos **alta dimensionalidad**:
+- Genómica: Miles de genes
+- Metabolómica: Cientos de metabolitos
+- Imágenes médicas: Millones de píxeles
+- Registros electrónicos: Cientos de variables clínicas
+
+**Problemas**:
+
+- Maldición de la dimensionalidad
+- Multicolinealidad
+- Dificultad de visualización
+- Sobreajuste de modelos
+- Alto costo computacional
+
+**Solución**: Reducción dimensional
+
+### Concepto Matemático
+
+PCA encuentra nuevas variables (componentes principales) que son:
+
+1. **Combinaciones lineales** de variables originales
+2. **No correlacionadas** entre sí
+3. **Ordenadas** por varianza explicada
+
+**Objetivo**: Capturar máxima varianza con mínimas dimensiones.
+
+### Formulación Matemática
+
+Dada matriz de datos $\mathbf{X}_{n \times p}$ (centrada):
+
+**Primera componente principal**:
+$$\mathbf{z}_1 = \mathbf{X}\mathbf{w}_1$$
+
+donde $\mathbf{w}_1$ es el eigenvector de $\mathbf{X}^T\mathbf{X}$ con eigenvalor máximo.
+
+**Segunda componente**:
+$$\mathbf{z}_2 = \mathbf{X}\mathbf{w}_2$$
+
+donde $\mathbf{w}_2$ es ortogonal a $\mathbf{w}_1$ y tiene segundo eigenvalor máximo.
+
+Y así sucesivamente...
+
+### Descomposición Espectral
+
+PCA equivale a descomposición eigen de matriz de covarianza:
+
+$$\mathbf{\Sigma} = \mathbf{X}^T\mathbf{X} = \mathbf{W}\mathbf{\Lambda}\mathbf{W}^T$$
+
+donde:
+- $\mathbf{W}$: Matriz de eigenvectores (loadings)
+- $\mathbf{\Lambda}$: Matriz diagonal de eigenvalues (varianzas)
+
+### Interpretación
+
+- **Scores**: Coordenadas de observaciones en nuevo espacio
+- **Loadings**: Contribuciones de variables originales a cada PC
+- **Varianza explicada**: $\frac{\lambda_j}{\sum_{i=1}^{p}\lambda_i}$
+
+### Selección de Componentes
+
+**¿Cuántos PCs retener?**
+
+1. **Regla de Kaiser**: Eigenvalues > 1 (para datos estandarizados)
+2. **Varianza acumulada**: Retener hasta explicar ≥ 70-90%
+3. **Scree plot**: Buscar "codo"
+4. **Validación cruzada**: Cross-validation error
+
+### Limitaciones
+
+- **Linealidad**: Solo captura relaciones lineales
+- **Interpretabilidad**: PCs son combinaciones lineales, difícil interpretación
+- **Escala**: Sensible a escala (estandarizar primero)
+- **Outliers**: Sensible a observaciones extremas
+
+### Extensiones
+
+- **Kernel PCA**: PCA no lineal
+- **Sparse PCA**: PCs con pocos loadings no-cero (más interpretables)
+- **Independent Component Analysis (ICA)**: Maximiza independencia
+- **t-SNE / UMAP**: Visualización no lineal
+
+## Aplicación: Análisis de Datos Genómicos
+
+```{r pca-genomica}
+# Simular datos de expresión génica
+# Contexto: Expresión de genes en diferentes tipos de cáncer
+set.seed(5050)
+n_pacientes <- 150
+n_genes <- 50  # En realidad serían miles
+
+# Simular 3 subtipos de cáncer con perfiles de expresión distintos
+subtipo <- rep(c("Tipo_A", "Tipo_B", "Tipo_C"), each = 50)
+
+# Genes diferencialmente expresados
+# Tipo A: genes 1-10 sobre-expresados
+# Tipo B: genes 11-20 sobre-expresados
+# Tipo C: genes 21-30 sobre-expresados
+# Genes 31-50: ruido
+
+expresion_genica <- matrix(rnorm(n_pacientes * n_genes, mean = 5, sd = 1),
+                           nrow = n_pacientes, ncol = n_genes)
+
+# Añadir señales distintivas por subtipo
+for(i in 1:n_pacientes) {
+  if(subtipo[i] == "Tipo_A") {
+    expresion_genica[i, 1:10] <- expresion_genica[i, 1:10] + rnorm(10, 3, 0.5)
+  } else if(subtipo[i] == "Tipo_B") {
+    expresion_genica[i, 11:20] <- expresion_genica[i, 11:20] + rnorm(10, 3, 0.5)
+  } else {
+    expresion_genica[i, 21:30] <- expresion_genica[i, 21:30] + rnorm(10, 3, 0.5)
+  }
+}
+
+# Nombres de genes y pacientes
+colnames(expresion_genica) <- paste0("Gene_", 1:n_genes)
+rownames(expresion_genica) <- paste0("Paciente_", 1:n_pacientes)
+
+# Convertir a dataframe
+df_expresion <- as.data.frame(expresion_genica)
+df_expresion$Subtipo <- factor(subtipo)
+
+cat("=== DIMENSIONES DE DATOS GENÓMICOS ===\n")
+cat("Pacientes:", n_pacientes, "\n")
+cat("Genes:", n_genes, "\n")
+cat("Dimensionalidad:", n_pacientes * n_genes, "valores\n")
+
+# PCA (automáticamente centra, scale=TRUE para estandarizar)
+pca_genes <- prcomp(expresion_genica, scale. = TRUE, center = TRUE)
+
+# Resumen
+cat("\n=== RESUMEN PCA ===\n")
+summary(pca_genes)
+
+# Varianza explicada por componente
+var_explicada <- (pca_genes$sdev^2) / sum(pca_genes$sdev^2) * 100
+var_acumulada <- cumsum(var_explicada)
+
+# Dataframe de varianza
+df_varianza <- data.frame(
+  PC = 1:length(var_explicada),
+  Varianza = var_explicada,
+  Varianza_Acumulada = var_acumulada
+)
+
+# Gráfico de varianza explicada (Scree plot)
+p1 <- ggplot(df_varianza[1:20, ], aes(x = PC, y = Varianza)) +
+  geom_line(color = "steelblue", size = 1) +
+  geom_point(color = "darkred", size = 2) +
+  geom_vline(xintercept = 3, linetype = "dashed", color = "gray") +
+  labs(title = "Scree Plot - Varianza Explicada",
+       x = "Componente Principal",
+       y = "% Varianza Explicada") +
+  theme_minimal()
+
+p2 <- ggplot(df_varianza[1:20, ], aes(x = PC, y = Varianza_Acumulada)) +
+  geom_line(color = "darkgreen", size = 1) +
+  geom_point(color = "darkorange", size = 2) +
+  geom_hline(yintercept = 80, linetype = "dashed", color = "red") +
+  labs(title = "Varianza Acumulada",
+       x = "Componente Principal",
+       y = "% Varianza Acumulada") +
+  theme_minimal()
+
+library(gridExtra)
+grid.arrange(p1, p2, ncol = 2)
+
+cat("\nPrimeros 3 PCs explican", round(var_acumulada[3], 2), "% de varianza\n")
+
+# Biplot: PC1 vs PC2
+scores <- data.frame(pca_genes$x[, 1:3])
+scores$Subtipo <- subtipo
+
+ggplot(scores, aes(x = PC1, y = PC2, color = Subtipo)) +
+  geom_point(size = 3, alpha = 0.7) +
+  stat_ellipse(level = 0.95, size = 1) +
+  scale_color_manual(values = c("Tipo_A" = "#E74C3C",
+                                "Tipo_B" = "#3498DB",
+                                "Tipo_C" = "#2ECC71")) +
+  labs(title = "PCA - Subtipos de Cáncer",
+       subtitle = "Datos de expresión génica reducidos a 2 dimensiones",
+       x = paste0("PC1 (", round(var_explicada[1], 1), "%)"),
+       y = paste0("PC2 (", round(var_explicada[2], 1), "%)")) +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "bottom")
+
+# 3D plot (PC1, PC2, PC3)
+library(plotly)
+plot_ly(scores, x = ~PC1, y = ~PC2, z = ~PC3, color = ~Subtipo,
+        colors = c("#E74C3C", "#3498DB", "#2ECC71"),
+        type = "scatter3d", mode = "markers",
+        marker = list(size = 5)) |>
+  layout(title = "PCA 3D - Subtipos de Cáncer",
+         scene = list(
+           xaxis = list(title = paste0("PC1 (", round(var_explicada[1], 1), "%)")),
+           yaxis = list(title = paste0("PC2 (", round(var_explicada[2], 1), "%)")),
+           zaxis = list(title = paste0("PC3 (", round(var_explicada[3], 1), "%)")
+           )))
+
+# Loadings: Contribución de genes a PC1 y PC2
+loadings <- data.frame(
+  Gene = colnames(expresion_genica),
+  PC1 = pca_genes$rotation[, 1],
+  PC2 = pca_genes$rotation[, 2]
+)
+
+# Top 10 genes con mayor loading absoluto en PC1
+top_genes_pc1 <- loadings |>
+  mutate(PC1_abs = abs(PC1)) |>
+  arrange(desc(PC1_abs)) |>
+  head(10)
+
+cat("\n=== TOP GENES CONTRIBUYENTES A PC1 ===\n")
+print(top_genes_pc1[, c("Gene", "PC1")])
+
+# Biplot (observaciones + variables)
+fviz_pca_biplot(pca_genes,
+                col.ind = subtipo,
+                palette = c("#E74C3C", "#3498DB", "#2ECC71"),
+                addEllipses = TRUE,
+                label = "var",
+                col.var = "black",
+                repel = TRUE,
+                select.var = list(contrib = 10),  # Top 10 genes
+                legend.title = "Subtipo",
+                title = "PCA Biplot - Pacientes y Genes") +
+  theme_minimal()
+
+# Heatmap de loadings
+loadings_top <- loadings |>
+  mutate(PC1_abs = abs(PC1), PC2_abs = abs(PC2)) |>
+  mutate(max_contrib = pmax(PC1_abs, PC2_abs)) |>
+  arrange(desc(max_contrib)) |>
+  head(20)
+
+library(pheatmap)
+loadings_matrix <- as.matrix(loadings_top[, c("PC1", "PC2")])
+rownames(loadings_matrix) <- loadings_top$Gene
+
+pheatmap(loadings_matrix,
+         scale = "none",
+         cluster_cols = FALSE,
+         main = "Loadings de Top 20 Genes",
+         color = colorRampPalette(c("blue", "white", "red"))(50))
+
+# Usar PCs en modelo predictivo
+# Regresión logística con PCs en lugar de genes originales
+df_modelo <- data.frame(
+  PC1 = scores$PC1,
+  PC2 = scores$PC2,
+  PC3 = scores$PC3,
+  Subtipo_bin = ifelse(subtipo == "Tipo_A", 1, 0)  # Convertir a 0/1 para binomial
+)
+
+modelo_pcs <- glm(Subtipo_bin ~ PC1 + PC2 + PC3,
+                  data = df_modelo,
+                  family = binomial)
+
+cat("\n=== MODELO CON PCs ===\n")
+summary(modelo_pcs)
+
+# Comparación: Todas las variables vs PCs
+# (En datos reales, usar CV para comparación justa)
+
+cat("\n=== VENTAJAS DE USAR PCA ===\n")
+cat("- Reducción:", n_genes, "genes →", 3, "PCs\n")
+cat("- Varianza retenida:", round(var_acumulada[3], 1), "%\n")
+cat("- Elimina multicolinealidad\n")
+cat("- Reduce riesgo de sobreajuste\n")
+cat("- Acelera entrenamiento\n")
+```
+
+### Aplicaciones de PCA en Salud
+
+1. **Genómica**: Identificar firmas génicas de enfermedades
+2. **Metabolómica**: Reducir metabolitos a patrones metabólicos
+3. **Neuroimagen**: Comprimir imágenes cerebrales (voxels → PCs)
+4. **Epidemiología**: Combinar indicadores socioeconómicos
+5. **Calidad de vida**: Agregar múltiples cuestionarios
+6. **Análisis de comorbilidad**: Patrones de co-ocurrencia
+
+**Interpretación clínica**: PCs no tienen significado biológico directo. Requiere análisis de loadings para entender qué variables originales contribuyen.
+
+# Validación y Comparación de Modelos
+
+## Fundamentos Teóricos
+
+### Generalización
+
+**Objetivo fundamental del ML**: Construir modelos que **generalicen** a datos nuevos.
+
+$$\text{Error de generalización} = E[L(Y, \hat{f}(X))]$$
+
+donde $L$ es función de pérdida y expectativa es sobre distribución de $(X, Y)$.
+
+**Problema**: No conocemos distribución real, solo muestra.
+
+### División Train/Test
+
+Aproximación más simple:
+
+- **Train set** (70-80%): Entrenar modelo
+- **Test set** (20-30%): Evaluar generalización
+
+**Limitaciones**:
+
+- Una sola estimación (alta varianza)
+- Desperdicia datos (test no usa para entrenar)
+- Depende de división aleatoria
+
+### Validación Cruzada (Cross-Validation)
+
+**k-Fold CV**:
+
+1. Dividir datos en k folds (típicamente k=5 o k=10)
+2. Para cada fold i:
+   - Entrenar en k-1 folds
+   - Evaluar en fold i
+3. Promedio de k evaluaciones
+
+$$CV_{(k)} = \frac{1}{k}\sum_{i=1}^{k}\text{Error}_i$$
+
+**Ventajas**:
+
+- Estimador menos sesgado
+- Usa todos los datos
+- Menor varianza que train/test
+
+**Leave-One-Out CV (LOOCV)**:
+
+- Caso especial: k = n
+- Estimador casi insesgado
+- Alto costo computacional
+- Alta varianza
+
+**Stratified CV**: Mantener proporción de clases en cada fold (crucial para datos desbalanceados).
+
+### Repeated CV
+
+Repetir k-fold CV múltiples veces con diferentes particiones aleatorias.
+
+- Reduce varianza de estimación
+- Mejor caracterización de distribución de error
+
+### Sesgo-Varianza Trade-off
+
+$$E[\text{Error}] = \text{Bias}^2 + \text{Variance} + \text{Irreducible Error}$$
+
+- **Bias**: Error por simplificaciones del modelo
+- **Variance**: Error por sensibilidad a datos de entrenamiento
+
+Modelos simples: Alto bias, baja variance
+Modelos complejos: Bajo bias, alta variance
+
+### Curvas de Aprendizaje
+
+Graficar error train/test vs tamaño de muestra:
+
+- **Alto bias**: Ambas curvas altas y cercanas
+- **Alta variance**: Gran gap entre train y test
+- **Solución**:
+  - Alto bias → Modelo más complejo
+  - Alta variance → Más datos o regularización
+
+### Métricas para Clasificación
+
+- **Accuracy**: $\frac{TP + TN}{n}$ (problemática con datos desbalanceados)
+- **Sensitivity (Recall)**: $\frac{TP}{TP + FN}$
+- **Specificity**: $\frac{TN}{TN + FP}$
+- **Precision (PPV)**: $\frac{TP}{TP + FP}$
+- **F1-Score**: $2 \cdot \frac{\text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}}$
+- **AUC-ROC**: Área bajo curva ROC
+- **Cohen's Kappa**: Acuerdo ajustado por azar
+
+### Métricas para Regresión
+
+- **MSE**: $\frac{1}{n}\sum(y_i - \hat{y}_i)^2$
+- **RMSE**: $\sqrt{MSE}$ (misma escala que Y)
+- **MAE**: $\frac{1}{n}\sum|y_i - \hat{y}_i|$ (robusto a outliers)
+- **R²**: $1 - \frac{SS_{res}}{SS_{tot}}$
+
+### Comparación de Modelos
+
+**Procedimiento**:
+1. Fijar estrategia de validación (mismo folds para todos)
+2. Entrenar múltiples modelos
+3. Recolectar métricas de cada fold
+4. Comparar distribuciones de métricas
+
+**Pruebas estadísticas**:
+- **Paired t-test**: Comparar 2 modelos en mismos folds
+- **Friedman test**: Comparar múltiples modelos
+- **Post-hoc tests**: Identifivar diferencias específicas
+
+## Aplicación: Comparación Exhaustiva de Modelos
+
+```{r validacion-completa}
+# Usar datos de enfermedad cardíaca previos
+cat("=== COMPARACIÓN DE MODELOS: ENFERMEDAD CARDÍACA ===\n")
+
+# Configuración de validación cruzada estratificada repetida
+set.seed(2025)
+ctrl <- trainControl(
+  method = "repeatedcv",      # Repeated k-fold CV
+  number = 10,                # 10 folds
+  repeats = 5,                # 5 repeticiones
+  classProbs = TRUE,          # Probabilidades para AUC
+  summaryFunction = twoClassSummary,
+  savePredictions = "final",
+  verboseIter = FALSE
+)
+
+# Preparar datos
+datos_model_comp <- datos_corazon
+datos_model_comp$enfermedad <- factor(
+  datos_model_comp$enfermedad,
+  levels = c("Sí", "No"),
+  labels = c("Enfermedad", "Sano")
+)
+
+# IMPORTANTE: Cambiar referencia para caret
+datos_model_comp$enfermedad <- relevel(datos_model_comp$enfermedad, ref = "Sano")
+
+# Lista de modelos a comparar
+modelos_lista <- list(
+  # Regresión Logística
+  "Logistic" = train(
+    enfermedad ~ .,
+    data = datos_model_comp,
+    method = "glm",
+    family = "binomial",
+    trControl = ctrl,
+    metric = "ROC"
+  ),
+
+  # Árbol de Decisión
+  "Decision_Tree" = train(
+    enfermedad ~ .,
+    data = datos_model_comp,
+    method = "rpart",
+    trControl = ctrl,
+    metric = "ROC",
+    tuneLength = 10
+  ),
+
+  # Random Forest
+  "Random_Forest" = train(
+    enfermedad ~ .,
+    data = datos_model_comp,
+    method = "rf",
+    trControl = ctrl,
+    metric = "ROC",
+    tuneLength = 5,
+    ntree = 200
+  ),
+
+  # SVM Radial
+  "SVM_Radial" = train(
+    enfermedad ~ .,
+    data = datos_model_comp,
+    method = "svmRadial",
+    trControl = ctrl,
+    metric = "ROC",
+    preProcess = c("center", "scale"),
+    tuneLength = 5
+  ),
+
+  # KNN
+  "KNN" = train(
+    enfermedad ~ .,
+    data = datos_model_comp,
+    method = "knn",
+    trControl = ctrl,
+    metric = "ROC",
+    preProcess = c("center", "scale"),
+    tuneLength = 10
+  )
+)
+
+# Resampling results
+resultados_resamples <- resamples(modelos_lista)
+
+cat("\n=== RESUMEN DE RESULTADOS ===\n")
+summary(resultados_resamples)
+
+# Visualización comparativa
+# Boxplots de AUC
+bwplot(resultados_resamples, metric = "ROC",
+       main = "Comparación de Modelos - AUC")
+
+# Dotplots de métricas
+dotplot(resultados_resamples, metric = "ROC",
+        main = "AUC por Modelo")
+
+# Density plots
+densityplot(resultados_resamples, metric = "ROC",
+            main = "Distribución de AUC")
+
+# Comparaciones estadísticas
+cat("\n=== PRUEBAS ESTADÍSTICAS ===\n")
+
+# Diferencias entre modelos
+difs <- diff(resultados_resamples)
+summary(difs)
+
+# Visualizar diferencias
+dotplot(difs, metric = "ROC",
+        main = "Diferencias Pareadas en AUC")
+
+# Prueba de Friedman (no paramétrica)
+# H0: Todos los modelos tienen mismo rendimiento
+# cat("\nPrueba de Friedman:\n")
+# friedman_test <- friedman.test(resultados_resamples$values[, grepl("ROC", names(resultados_resamples$values))])
+# print(friedman_test)
+
+# Mejor modelo basado en AUC
+mejores_resultados <- resultados_resamples$values |>
+  select(ends_with("ROC")) |>
+  summarise(across(everything(), mean)) |>
+  pivot_longer(everything(), names_to = "Modelo", values_to = "AUC_medio") |>
+  mutate(Modelo = gsub("~ROC", "", Modelo)) |>
+  arrange(desc(AUC_medio))
+
+cat("\n=== RANKING DE MODELOS (AUC medio) ===\n")
+print(mejores_resultados)
+
+# Mejor modelo
+mejor_modelo_nombre <- mejores_resultados$Modelo[1]
+mejor_modelo <- modelos_lista[[mejor_modelo_nombre]]
+
+cat("\nMejor modelo:", mejor_modelo_nombre, "\n")
+print(mejor_modelo)
+
+# Evaluación final en test set hold-out
+set.seed(123)
+indices_train_final <- createDataPartition(datos_model_comp$enfermedad,
+                                          p = 0.8, list = FALSE)
+train_final <- datos_model_comp[indices_train_final, ]
+test_final <- datos_model_comp[-indices_train_final, ]
+
+# Re-entrenar mejor modelo en train completo
+modelo_final_best <- train(
+  enfermedad ~ .,
+  data = train_final,
+  method = mejor_modelo$method,
+  trControl = trainControl(method = "none"),
+  tuneGrid = mejor_modelo$bestTune
+)
+
+# Predicción en test
+pred_final <- predict(modelo_final_best, test_final)
+prob_final <- predict(modelo_final_best, test_final, type = "prob")[, "Enfermedad"]
+
+# Evaluación final
+cm_final <- confusionMatrix(pred_final, test_final$enfermedad, positive = "Enfermedad")
+
+cat("\n=== EVALUACIÓN FINAL EN TEST SET ===\n")
+print(cm_final)
+
+# ROC final
+roc_final <- roc(test_final$enfermedad, prob_final)
+plot(roc_final, main = paste("ROC Final -", mejor_modelo_nombre),
+     col = "darkred", lwd = 2, print.auc = TRUE, print.thres = "best")
+
+# Curvas de aprendizaje
+cat("\n=== CURVAS DE APRENDIZAJE ===\n")
+tamaños <- seq(0.1, 1, 0.1)
+curva_train <- numeric(length(tamaños))
+curva_test <- numeric(length(tamaños))
+
+for(i in seq_along(tamaños)) {
+  # Muestra de entrenamiento
+  idx_sample <- sample(1:nrow(train_final),
+                       size = floor(tamaños[i] * nrow(train_final)))
+  train_sample <- train_final[idx_sample, ]
+
+  # Entrenar
+  modelo_temp <- train(
+    enfermedad ~ .,
+    data = train_sample,
+    method = mejor_modelo$method,
+    trControl = trainControl(method = "none"),
+    tuneGrid = mejor_modelo$bestTune
+  )
+
+  # Evaluar
+  pred_train <- predict(modelo_temp, train_sample)
+  pred_test <- predict(modelo_temp, test_final)
+
+  curva_train[i] <- confusionMatrix(pred_train, train_sample$enfermedad)$overall["Accuracy"]
+  curva_test[i] <- confusionMatrix(pred_test, test_final$enfermedad)$overall["Accuracy"]
+}
+
+# Gráfico de curvas
+df_curvas <- data.frame(
+  Tamaño = rep(tamaños * nrow(train_final), 2),
+  Accuracy = c(curva_train, curva_test),
+  Conjunto = rep(c("Train", "Test"), each = length(tamaños))
+)
+
+ggplot(df_curvas, aes(x = Tamaño, y = Accuracy, color = Conjunto)) +
+  geom_line(size = 1) +
+  geom_point(size = 2) +
+  scale_color_manual(values = c("Train" = "steelblue", "Test" = "darkred")) +
+  labs(title = "Curvas de Aprendizaje",
+       subtitle = paste("Modelo:", mejor_modelo_nombre),
+       x = "Tamaño del Conjunto de Entrenamiento",
+       y = "Accuracy") +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "bottom")
+
+# Matriz de confusión mejorada
+library(cvms)
+cm_df <- as.data.frame(cm_final$table)
+colnames(cm_df) <- c("Prediction", "Reference", "Freq")
+plot_confusion_matrix(
+  cm_df,
+  target_col = "Reference",
+  prediction_col = "Prediction",
+  counts_col = "Freq"
+)
+
+# Resumen final
+cat("\n=== RESUMEN EJECUTIVO ===\n")
+cat("Dataset: Enfermedad Cardíaca (n =", nrow(datos_corazon), ")\n")
+cat("Modelos evaluados:", length(modelos_lista), "\n")
+cat("Validación: 10-fold CV repetido 5 veces\n")
+cat("Mejor modelo:", mejor_modelo_nombre, "\n")
+cat("AUC (CV):", round(max(mejores_resultados$AUC_medio), 4), "\n")
+cat("AUC (Test final):", round(auc(roc_final), 4), "\n")
+cat("Accuracy (Test):", round(cm_final$overall["Accuracy"], 4), "\n")
+cat("Sensibilidad:", round(cm_final$byClass["Sensitivity"], 4), "\n")
+cat("Especificidad:", round(cm_final$byClass["Specificity"], 4), "\n")
+```
+
+### Recomendaciones para Validación en Salud
+
+1. **Usar estratificación**: Mantener proporción de casos/controles
+2. **Repeated CV**: Reducir varianza de estimación
+3. **Validación externa**: Evaluar en datos de otro centro/período
+4. **Validación temporal**: Si datos temporales, dividir por fecha
+5. **Reportar intervalos de confianza**: No solo medias
+6. **Considerar costo de errores**: FP vs FN tienen consecuencias diferentes
+
+# Conclusiones y Mejores Prácticas
+
+## Flujo de Trabajo en ML para Salud
+
+1. **Definición del problema**
+
+   - ¿Pregunta clínica clara?
+   - ¿Clasificación, regresión, clustering?
+   - ¿Qué define éxito?
+
+2. **Recolección y preparación de datos**
+
+   - Fuentes de datos
+   - Criterios de inclusión/exclusión
+   - Manejo de valores faltantes
+   - Detección de outliers
+   - Transformaciones
+
+3. **Análisis exploratorio (EDA)**
+
+   - Distribuciones
+   - Correlaciones
+   - Visualizaciones
+   - Identificar patrones
+
+4. **Selección de características**
+
+   - Reducción dimensional
+   - Selección basada en importancia
+   - Conocimiento del dominio
+
+5. **Modelado**
+
+   - Empezar simple (logística, árboles)
+   - Probar múltiples algoritmos
+   - Optimizar hiperparámetros
+   - Ensemble methods
+
+6. **Validación**
+
+   - Train/test split estratificado
+   - Cross-validation
+   - Validación externa
+   - Métricas apropiadas
+
+7. **Interpretación**
+
+   - Importancia de variables
+   - SHAP/LIME
+   - Validación clínica
+   - Discusión con expertos
+
+8. **Deployment**
+
+   - Integración en sistemas
+   - Monitoreo continuo
+   - Re-entrenamiento periódico
+   - Consideraciones éticas
+
+## Consideraciones Éticas y Regulatorias
+
+### Sesgos en ML Médico
+
+- **Sesgo de selección**: Datos no representativos
+- **Sesgo de medición**: Instrumentos diferentes entre centros
+- **Sesgo de confirmación**: Buscar patrones esperados
+- **Sesgo algorítmico**: Perpetuar desigualdades
+
+**Mitigación**:
+
+- Auditorías de equidad
+- Análisis de subgrupos
+- Datos diversos y representativos
+- Transparencia en limitaciones
+
+### Privacidad y Seguridad
+
+- **HIPAA** (USA): Protección de información de salud
+- **GDPR** (EU): Derecho al olvido, explicabilidad
+- **Anonimización**: Difícil con datos ricos
+- **Federated learning**: Entrenar sin compartir datos
+
+### Regulación de Software Médico
+
+- **FDA** (USA): Software as Medical Device (SaMD)
+- **CE Mark** (EU): Conformidad europea
+- **Niveles de riesgo**:
+
+  - Bajo: Soporte administrativo
+  - Medio: Ayuda diagnóstica
+  - Alto: Tratamiento automático
+
+**Requisitos**:
+
+- Validación clínica
+- Documentación exhaustiva
+- Plan de vigilancia post-comercialización
+
+### Interpretabilidad vs Performance
+
+**Dilema**: Modelos interpretables (logística, árboles) vs modelos potentes (deep learning).
+
+**En salud**:
+
+- Decisiones críticas → Interpretabilidad prioritaria
+- Screening → Performance prioritario (con supervisión humana)
+- Compromiso: Métodos de interpretación post-hoc (SHAP)
+
+## Herramientas y Recursos
+
+### Paquetes de R
+
+- **Modelado**: caret, tidymodels, mlr3
+- **Específicos**: randomForest, e1071, xgboost, glmnet
+- **Interpretación**: iml, DALEX, lime
+- **Supervivencia**: survival, survminer
+- **Secuencias**: keras, tensorflow
+- **Imágenes**: EBImage, imager
+
+### Datasets Públicos de Salud
+
+- **UCI ML Repository**: Múltiples datasets médicos
+- **MIMIC-III**: Cuidados intensivos
+- **UK Biobank**: Datos genómicos y fenotípicos
+- **The Cancer Genome Atlas (TCGA)**: Datos de cáncer
+- **PhysioNet**: Señales fisiológicas
+
+### Literatura Recomendada
+
+**Libros**:
+- *Biomedical Data Science* - Boca Raton et al.
+- *Clinical Prediction Models* - Steyerberg
+- *Introduction to Statistical Learning* - James et al.
+- *Pattern Recognition and Machine Learning* - Bishop
+
+**Journals**:
+- *Journal of Machine Learning Research (JMLR)*
+- *Nature Medicine*
+- *JAMA Network Open*
+- *npj Digital Medicine*
+
+## Tabla Comparativa Final
+
+| Algoritmo | Interpretabilidad | Performance | Velocidad | Escalabilidad | Uso Típico en Salud |
+|-----------|-------------------|-------------|-----------|---------------|---------------------|
+| **Regresión Lineal** | ★★★★★ | ★★☆☆☆ | ★★★★★ | ★★★★★ | Predicción de variables continuas (presión, glucosa) |
+| **Regresión Logística** | ★★★★★ | ★★★☆☆ | ★★★★★ | ★★★★★ | Diagnóstico binario, cálculo de riesgo |
+| **Árboles de Decisión** | ★★★★★ | ★★★☆☆ | ★★★★☆ | ★★★★☆ | Protocolos clínicos, triaje |
+| **Random Forest** | ★★☆☆☆ | ★★★★★ | ★★★☆☆ | ★★★☆☆ | Predicción de riesgo, clasificación multiclase |
+| **SVM** | ★★☆☆☆ | ★★★★☆ | ★★☆☆☆ | ★★☆☆☆ | Datos de alta dimensión (genómica) |
+| **KNN** | ★★★☆☆ | ★★★☆☆ | ★☆☆☆☆ | ★☆☆☆☆ | Clasificación simple, imputación |
+| **K-Means** | ★★★★☆ | ★★★☆☆ | ★★★★☆ | ★★★☆☆ | Estratificación de pacientes |
+| **PCA** | ★★☆☆☆ | N/A | ★★★★☆ | ★★★★☆ | Reducción dimensional (genómica, imágenes) |
+
+★ = Muy bajo, ★★★★★ = Muy alto
+
+## Próximos Pasos
+
+Para profundizar:
+
+1. **Deep Learning**: Redes neuronales para imágenes médicas
+2. **Análisis de supervivencia**: Cox, Random Survival Forests
+3. **Series temporales**: Señales ECG, EEG
+4. **NLP médico**: Análisis de notas clínicas
+5. **Causal inference**: Estimación de efectos causales
+6. **Federated learning**: Colaboración multi-céntrica
+7. **Active learning**: Etiquetado inteligente
+
+---
+
+**Fecha de creación**: `r Sys.Date()`
+
+**Versiones**:
+- R: `r R.version.string`
+- caret: `r packageVersion("caret")`
+- randomForest: `r packageVersion("randomForest")`
